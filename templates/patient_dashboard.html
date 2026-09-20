@@ -1,0 +1,617 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Portal - Derma AI{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 24px;">
+    
+    <!-- PATIENT PROFILE HEADER -->
+    <div class="patient-header">
+        <div class="patient-info">
+            <h2>Welcome, {{ user['first_name'] }} {{ user['last_name'] }}</h2>
+            <div class="patient-meta">
+                <span>Age: <strong>{{ user['age'] }} yrs</strong></span>
+                <span>Home City: <strong>{{ user['city'] }}</strong></span>
+                <span>Mobile: <strong>{{ user['mobile'] }}</strong></span>
+                <span>Active City for Doctors: <strong style="color: var(--primary);">{{ selected_city }}</strong></span>
+            </div>
+        </div>
+
+        <div>
+            <button onclick="toggleProfileModal()" class="btn btn-outline btn-sm">
+                ✏️ Edit Profile Details
+            </button>
+        </div>
+    </div>
+
+    <!-- PROFILE EDIT MODAL -->
+    <div id="profileModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; justify-content: center; align-items: center;">
+        <div style="background: white; border-radius: 16px; padding: 26px; width: 90%; max-width: 440px; box-shadow: var(--shadow-xl);">
+            <h3 style="margin-bottom: 14px;">Update Patient Profile</h3>
+            <form action="{{ url_for('patient_update_profile') }}" method="POST">
+                <div class="form-group">
+                    <label>First Name</label>
+                    <input type="text" name="first_name" class="form-control" value="{{ user['first_name'] }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Last Name</label>
+                    <input type="text" name="last_name" class="form-control" value="{{ user['last_name'] }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" name="age" class="form-control" value="{{ user['age'] }}" min="1" max="120">
+                </div>
+                <div class="form-group">
+                    <label>City Where You Live</label>
+                    <input type="text" name="city" class="form-control" value="{{ user['city'] }}" required>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+                    <button type="button" onclick="toggleProfileModal()" class="btn btn-outline btn-sm">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 1. CNN SKIN DISEASE DIAGNOSIS SECTION -->
+    <section class="scanner-container">
+        <div class="section-title">
+            <span>🔬</span>
+            <h3>Early Dermatological Diagnosis Using CNN</h3>
+            <span style="font-size: 11px; background: #e0f2fe; color: var(--primary); padding: 2px 10px; border-radius: 9999px; font-weight: 700;">Specialized Model: Vitiligo</span>
+        </div>
+        <p class="section-desc">
+            Upload or capture an image of the affected skin area. The Convolutional Neural Network extracts depigmentation patterns, melanin contrast, and margin shapes to diagnose early-stage Vitiligo.
+        </p>
+
+        <div class="scanner-grid">
+            
+            <!-- UPLOAD & TEST CONTROLS -->
+            <div>
+                <form id="diagnoseForm" enctype="multipart/form-data">
+                    <div class="drop-zone" id="dropZone" onclick="document.getElementById('skinImageInput').click()">
+                        <div id="dropZonePrompt">
+                            <div class="drop-icon">📷</div>
+                            <strong style="color: #0f172a; font-size: 15px;">Click to Upload or Drag & Drop Skin Image</strong>
+                            <p style="color: var(--text-muted); font-size: 13px; margin-top: 4px;">Supports JPG, PNG (Dermoscopic / Clinical skin photos)</p>
+                        </div>
+
+                        <!-- SCAN PREVIEW WITH LASER ANIMATION -->
+                        <div class="scan-preview-box" id="previewBox">
+                            <img id="previewImage" class="scan-preview-img" src="" alt="Skin Preview">
+                            <div class="laser-line" id="laserLine"></div>
+                        </div>
+
+                        <input type="file" id="skinImageInput" name="skin_image" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+                    </div>
+
+                    <!-- QUICK SAMPLES BUTTONS -->
+                    <div class="quick-samples">
+                        <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Try Test Samples:</span>
+                        <button type="button" class="sample-badge" onclick="runSampleTest('sample_vitiligo.jpg')">
+                            🧪 Vitiligo Sample (Depigmentation)
+                        </button>
+                        <button type="button" class="sample-badge" onclick="runSampleTest('sample_normal.jpg')">
+                            ✅ Normal Skin Sample
+                        </button>
+                    </div>
+
+                    <button type="submit" id="scanBtn" class="btn btn-primary" style="width: 100%; margin-top: 14px; padding: 12px; font-size: 15px;" disabled>
+                        🔍 Scan & Diagnose with CNN
+                    </button>
+                </form>
+            </div>
+
+            <!-- DIAGNOSIS RESULT CARD -->
+            <div class="result-card" id="diagnosisResultCard">
+                <div id="resultPlaceholder" style="text-align: center; color: var(--text-muted); padding: 40px 20px;">
+                    <div style="font-size: 40px; margin-bottom: 10px; opacity: 0.5;">🩺</div>
+                    <h4 style="font-size: 16px; color: #334155;">Awaiting Skin Image Scan</h4>
+                    <p style="font-size: 13px; margin-top: 4px;">Upload an image or select a sample above to view the CNN deep-learning analysis, confidence breakdown, and medical recommendations.</p>
+                </div>
+
+                <div id="resultContent" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span id="resultBadge" class="result-badge">Condition</span>
+                        <span id="confidencePill" style="font-size: 14px; font-weight: 800; color: var(--primary);">92% Confidence</span>
+                    </div>
+
+                    <div class="progress-bar-container">
+                        <div id="confidenceFill" class="progress-bar-fill" style="width: 0%;"></div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: white; padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 12px; font-size: 13px;">
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase;">Severity Stage</span>
+                            <div id="resultSeverity" style="font-weight: 700; color: #0f172a;">-</div>
+                        </div>
+                        <div>
+                            <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase;">Depigmentation Area</span>
+                            <div id="resultDepig" style="font-weight: 700; color: #0f172a;">-</div>
+                        </div>
+                    </div>
+
+                    <div style="font-size: 13px; color: #334155; margin-bottom: 16px; line-height: 1.5;" id="resultDetails">
+                        Clinical analysis details will appear here.
+                    </div>
+
+                    <!-- VISUAL SEGMENTATION HEATMAP -->
+                    <div style="display: flex; align-items: center; gap: 12px; background: white; padding: 10px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 16px;">
+                        <img id="heatmapThumb" src="" style="width: 55px; height: 55px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-color);" alt="Heatmap">
+                        <div style="font-size: 12px;">
+                            <strong style="color: #0f172a;">CNN Feature Map Overlay:</strong>
+                            <p style="color: var(--text-muted); margin-top: 2px;">Depigmentation boundary detected & segmented.</p>
+                        </div>
+                    </div>
+
+                    <button onclick="scrollToDoctors()" class="btn btn-success btn-sm" style="width: 100%; padding: 10px;">
+                        Consult Best Dermatologists in {{ selected_city }} Below &darr;
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- 2. DOCTOR DISCOVERY & BOOKING IN SELECTED CITY -->
+    <section class="doctor-finder" id="doctorsSection">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
+            <div>
+                <div class="section-title">
+                    <span>🩺</span>
+                    <h3>Best Skin Doctors in {{ selected_city }}</h3>
+                </div>
+                <p class="section-desc" style="margin-bottom: 0;">
+                    Select the city from where you want to consult leading dermatologists. Real-time availability updates based on doctor schedules and clinic capacities.
+                </p>
+            </div>
+
+            <!-- CITY SELECTOR DROPDOWN -->
+            <form method="GET" action="{{ url_for('patient_dashboard') }}" style="display: flex; align-items: center; gap: 10px;">
+                <label for="citySelect" style="font-size: 13px; font-weight: 700; color: #334155;">City:</label>
+                <select id="citySelect" name="city" class="form-control" style="width: auto; font-weight: 600;" onchange="this.form.submit()">
+                    {% for c in cities %}
+                        <option value="{{ c }}" {% if c|lower == selected_city|lower %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        <!-- DOCTORS GRID -->
+        <div class="doctor-grid">
+            {% if doctors %}
+                {% for doc in doctors %}
+                    <div class="doctor-card-item">
+                        <div>
+                            <div class="doctor-card-header">
+                                <div>
+                                    <div class="doctor-name">Dr. {{ doc['first_name'] }} {{ doc['last_name'] }}</div>
+                                    <div style="font-size: 12px; color: var(--text-muted);">{{ doc['ug_degree'] }} &bull; {{ doc['pg_degree'] }}</div>
+                                </div>
+                                
+                                {% if doc['availability_status'] == 'Available' %}
+                                    <span class="status-tag status-available">✓ Available</span>
+                                {% else %}
+                                    <span class="status-tag status-unavailable">Not available this week</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="hospital-name">🏥 {{ doc['hospital_name'] }}</div>
+                            <div class="doctor-address">📍 {{ doc['address'] }}</div>
+
+                            <div class="schedule-box">
+                                <div style="font-weight: 700; color: #0f172a; margin-bottom: 4px;">📅 Consultation Schedule:</div>
+                                <div>&bull; Morning: <strong>{{ doc['morning_slot'] }}</strong></div>
+                                <div>&bull; Evening: <strong>{{ doc['evening_slot'] }}</strong></div>
+                                <div style="color: #b91c1c; font-weight: 600; margin-top: 4px;">&bull; Sunday: Closed (No Appointments)</div>
+                                {% if doc['unavailable_dates'] %}
+                                    <div style="color: #d97706; font-size: 11px; margin-top: 2px;">
+                                        &bull; Leaves: {{ doc['unavailable_dates']|join(', ') }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">
+                                📞 <strong>Front Desk / Reception:</strong> {{ doc['contact_person'] }} ({{ doc['reception_phone'] }})
+                            </div>
+                        </div>
+
+                        <div>
+                            <button 
+                                onclick="openBookingModal('{{ doc['id'] }}', 'Dr. {{ doc['first_name'] }} {{ doc['last_name'] }}', '{{ doc['hospital_name'] }}', '{{ doc['address'] }}', '{{ doc['morning_slot'] }}', '{{ doc['evening_slot'] }}', '{{ doc['contact_person'] }}', '{{ doc['reception_phone'] }}', {{ doc['unavailable_dates']|tojson }})" 
+                                class="btn btn-primary" 
+                                style="width: 100%; font-size: 14px;">
+                                🗓️ Book an Appointment
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div style="grid-column: 1 / -1; background: #f8fafc; padding: 40px; text-align: center; border-radius: 12px; border: 1px dashed var(--border-color);">
+                    <h4>No registered dermatologists found in {{ selected_city }} yet.</h4>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Try selecting Dharwad or Hubli to view available specialists.</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- 3. MY APPOINTMENTS HISTORY -->
+    <section style="background: white; border-radius: 18px; padding: 30px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); margin-top: 30px;">
+        <div class="section-title">
+            <span>📋</span>
+            <h3>My Booked Appointments</h3>
+        </div>
+        <p class="section-desc">Track confirmation status and venue reception contact for your scheduled appointments.</p>
+
+        {% if appointments %}
+            <div style="overflow-x: auto;">
+                <table class="requests-table">
+                    <thead>
+                        <tr>
+                            <th>Doctor & Hospital</th>
+                            <th>Date & Time Slot</th>
+                            <th>Venue Address</th>
+                            <th>Reception Contact</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for apt in appointments %}
+                            <tr>
+                                <td>
+                                    <strong>Dr. {{ apt['doc_first'] }} {{ apt['doc_last'] }}</strong><br>
+                                    <span style="font-size: 12px; color: var(--text-muted);">{{ apt['hospital_name'] }}</span>
+                                </td>
+                                <td>
+                                    <strong>{{ apt['appointment_date'] }}</strong><br>
+                                    <span style="font-size: 12px; color: var(--primary);">{{ apt['time_slot'] }}</span>
+                                </td>
+                                <td style="font-size: 13px; max-width: 250px;">{{ apt['venue'] }}</td>
+                                <td style="font-size: 13px;">
+                                    <strong>{{ apt['contact_person'] }}</strong><br>
+                                    <span style="color: var(--text-muted);">{{ apt['contact_phone'] }}</span>
+                                </td>
+                                <td>
+                                    {% if apt['status'] == 'accepted' %}
+                                        <span class="status-tag status-available">✓ Confirmed & Accepted</span>
+                                    {% elif apt['status'] == 'pending' %}
+                                        <span class="status-tag" style="background: #fef3c7; color: #92400e;">⏳ Pending Doctor Approval</span>
+                                    {% elif apt['status'] == 'rejected' %}
+                                        <span class="status-tag status-unavailable">✕ Cancelled / Declined</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p style="color: var(--text-muted); font-size: 14px; padding: 12px 0;">No appointments booked yet. Use the doctor list above to schedule your first consultation.</p>
+        {% endif %}
+    </section>
+
+</div>
+
+<!-- ================= BOOK APPOINTMENT MODAL ================= -->
+<div id="bookingModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 500; justify-content: center; align-items: center; padding: 20px;">
+    <div style="background: white; border-radius: 20px; padding: 28px; width: 100%; max-width: 500px; box-shadow: var(--shadow-xl); border: 1px solid var(--border-color);">
+        
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+            <div>
+                <h3 id="modalDoctorName" style="font-size: 20px; font-weight: 800; color: #0f172a;">Doctor Name</h3>
+                <p id="modalHospitalName" style="font-size: 13px; color: var(--primary); font-weight: 600;">Hospital</p>
+            </div>
+            <button onclick="closeBookingModal()" style="background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-muted);">&times;</button>
+        </div>
+
+        <form id="appointmentForm" onsubmit="handleAppointmentSubmit(event)">
+            <input type="hidden" id="book_doctor_id" name="doctor_id">
+            
+            <div class="form-group">
+                <label for="book_date">Appointment Date (Monday - Saturday) *</label>
+                <input type="date" id="book_date" name="appointment_date" class="form-control" required onchange="checkSelectedDate(this)">
+                <small id="sundayAlert" style="color: #dc2626; font-size: 12px; display: none; font-weight: 700; margin-top: 4px;">
+                    ⚠️ Sundays are closed. Please select a weekday (Monday to Saturday).
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="book_slot">Available Timing Slot *</label>
+                <select id="book_slot" name="time_slot" class="form-control" required>
+                    <option id="slotMorning" value="">Morning Slot</option>
+                    <option id="slotEvening" value="">Evening Slot</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="book_notes">Patient Symptoms / Notes</label>
+                <textarea id="book_notes" name="patient_notes" class="form-control" rows="2" placeholder="Briefly describe your skin symptoms or Vitiligo scan result"></textarea>
+            </div>
+
+            <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; margin-bottom: 18px; font-size: 12px; color: var(--text-muted);">
+                📍 <strong>Venue:</strong> <span id="modalVenue"></span><br>
+                📞 <strong>Whom to call:</strong> <span id="modalContact"></span>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button type="button" onclick="closeBookingModal()" class="btn btn-outline" style="flex: 1;">Cancel</button>
+                <button type="submit" id="submitBookBtn" class="btn btn-primary" style="flex: 1.5;">Confirm & Book Appointment</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<!-- ================= UPI-STYLE CONFIRMATION POPUP ================= -->
+<div class="upi-modal-overlay" id="upiModal">
+    <div class="upi-modal-card">
+        
+        <!-- TOP GREEN HEADER WITH ANIMATED CHECKMARK -->
+        <div class="upi-modal-header">
+            <div class="upi-checkmark-circle">
+                <svg class="upi-checkmark-svg" viewBox="0 0 52 52">
+                    <path d="M14 27 l8 8 l16 -16" />
+                </svg>
+            </div>
+            <h2>Appointment Booked!</h2>
+            <p>Request sent to doctor & venue front desk</p>
+        </div>
+
+        <!-- DETAILS BODY (UPI STYLE) -->
+        <div class="upi-modal-body">
+            
+            <div class="upi-detail-row">
+                <div class="upi-detail-icon">👨‍⚕️</div>
+                <div class="upi-detail-content">
+                    <div class="label">Consulting Dermatologist</div>
+                    <div class="value" id="upiDoctorName">-</div>
+                </div>
+            </div>
+
+            <div class="upi-detail-row">
+                <div class="upi-detail-icon">📅</div>
+                <div class="upi-detail-content">
+                    <div class="label">Date & Timing</div>
+                    <div class="value" id="upiDateTime">-</div>
+                </div>
+            </div>
+
+            <div class="upi-detail-row">
+                <div class="upi-detail-icon">🏥</div>
+                <div class="upi-detail-content">
+                    <div class="label">Venue / Clinic Address</div>
+                    <div class="value" id="upiVenue">-</div>
+                </div>
+            </div>
+
+            <!-- WHOM TO CALL AFTER REACHING VENUE -->
+            <div class="upi-call-box">
+                <div class="title">📞 Whom to call after you reach the venue:</div>
+                <div class="contact" id="upiContactPerson">-</div>
+                <div style="font-size: 13px; color: #047857; margin-top: 2px;">
+                    Phone: <strong id="upiContactPhone">-</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FOOTER BUTTON -->
+        <div class="upi-modal-footer">
+            <button onclick="closeUpiModal()" class="btn btn-success" style="width: 100%; padding: 12px; font-size: 15px; border-radius: 12px;">
+                Done & View Appointments &rarr;
+            </button>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+let activeUnavailableDates = [];
+
+function toggleProfileModal() {
+    const modal = document.getElementById('profileModal');
+    modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+}
+
+function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('previewImage').src = e.target.result;
+            document.getElementById('dropZonePrompt').style.display = 'none';
+            document.getElementById('previewBox').style.display = 'block';
+            document.getElementById('scanBtn').disabled = false;
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+// Quick Sample Image Tester
+function runSampleTest(sampleFilename) {
+    const preview = document.getElementById('previewImage');
+    preview.src = "/static/samples/" + sampleFilename;
+    document.getElementById('dropZonePrompt').style.display = 'none';
+    document.getElementById('previewBox').style.display = 'block';
+    document.getElementById('scanBtn').disabled = false;
+
+    // Trigger CNN scan with sample
+    executeCNNScan(sampleFilename);
+}
+
+document.getElementById('diagnoseForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    executeCNNScan(null);
+});
+
+function executeCNNScan(sampleName) {
+    const laser = document.getElementById('laserLine');
+    laser.style.display = 'block';
+    document.getElementById('scanBtn').innerText = "Analyzing with CNN...";
+    document.getElementById('scanBtn').disabled = true;
+
+    const formData = new FormData();
+    if (sampleName) {
+        formData.append('sample_name', sampleName);
+    } else {
+        const fileInput = document.getElementById('skinImageInput');
+        if (!fileInput.files[0]) {
+            alert("Please choose an image file first.");
+            laser.style.display = 'none';
+            document.getElementById('scanBtn').disabled = false;
+            document.getElementById('scanBtn').innerText = "🔍 Scan & Diagnose with CNN";
+            return;
+        }
+        formData.append('skin_image', fileInput.files[0]);
+    }
+
+    fetch("{{ url_for('patient_diagnose') }}", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        setTimeout(() => {
+            laser.style.display = 'none';
+            document.getElementById('scanBtn').innerText = "🔍 Scan & Diagnose with CNN";
+            document.getElementById('scanBtn').disabled = false;
+
+            if (data.success) {
+                displayDiagnosisResults(data);
+            } else {
+                alert("Error during diagnosis: " + (data.error || "Unknown error"));
+            }
+        }, 1200);
+    })
+    .catch(err => {
+        laser.style.display = 'none';
+        document.getElementById('scanBtn').disabled = false;
+        document.getElementById('scanBtn').innerText = "🔍 Scan & Diagnose with CNN";
+        alert("Server error: " + err);
+    });
+}
+
+function displayDiagnosisResults(data) {
+    document.getElementById('resultPlaceholder').style.display = 'none';
+    document.getElementById('resultContent').style.display = 'block';
+
+    const badge = document.getElementById('resultBadge');
+    if (data.is_vitiligo) {
+        badge.className = "result-badge badge-vitiligo";
+        badge.innerText = "⚠️ Vitiligo Detected";
+    } else {
+        badge.className = "result-badge badge-normal";
+        badge.innerText = "✅ Normal / Negative";
+    }
+
+    document.getElementById('confidencePill').innerText = data.confidence + "% Confidence";
+    document.getElementById('confidenceFill').style.width = data.confidence + "%";
+    document.getElementById('resultSeverity').innerText = data.severity;
+    document.getElementById('resultDepig').innerText = data.depigmentation_percentage + "% of area";
+    document.getElementById('resultDetails').innerText = data.details;
+
+    if (data.heatmap_url) {
+        document.getElementById('heatmapThumb').src = data.heatmap_url;
+    }
+
+    // Prefill notes in appointment booking form
+    document.getElementById('book_notes').value = "AI Scan: " + data.prediction + " (" + data.confidence + "% confidence). Severity: " + data.severity;
+}
+
+function scrollToDoctors() {
+    document.getElementById('doctorsSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Booking Modal Controls
+function openBookingModal(id, name, hospital, address, mSlot, eSlot, contact, phone, unavail) {
+    document.getElementById('book_doctor_id').value = id;
+    document.getElementById('modalDoctorName').innerText = name;
+    document.getElementById('modalHospitalName').innerText = hospital;
+    document.getElementById('modalVenue').innerText = hospital + ", " + address;
+    document.getElementById('modalContact').innerText = contact + " (" + phone + ")";
+    
+    document.getElementById('slotMorning').value = mSlot + " (Morning)";
+    document.getElementById('slotMorning').innerText = mSlot + " (Morning Slot)";
+    document.getElementById('slotEvening').value = eSlot + " (Evening)";
+    document.getElementById('slotEvening').innerText = eSlot + " (Evening Slot)";
+
+    activeUnavailableDates = unavail || [];
+
+    // Set min date to tomorrow
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    document.getElementById('book_date').min = tomorrow.toISOString().split('T')[0];
+    document.getElementById('book_date').value = tomorrow.toISOString().split('T')[0];
+    checkSelectedDate(document.getElementById('book_date'));
+
+    document.getElementById('bookingModal').style.display = 'flex';
+}
+
+function closeBookingModal() {
+    document.getElementById('bookingModal').style.display = 'none';
+}
+
+function checkSelectedDate(input) {
+    const selectedDate = new Date(input.value + "T00:00:00");
+    const day = selectedDate.getDay();
+    const sundayAlert = document.getElementById('sundayAlert');
+    const submitBtn = document.getElementById('submitBookBtn');
+
+    if (day === 0) { // Sunday
+        sundayAlert.style.display = 'block';
+        sundayAlert.innerText = "⚠️ Doctor is not available on Sundays. Please choose Monday through Saturday.";
+        submitBtn.disabled = true;
+    } else if (activeUnavailableDates.includes(input.value)) {
+        sundayAlert.style.display = 'block';
+        sundayAlert.innerText = "⚠️ Doctor has marked leave/unavailability on " + input.value + ". Please pick another date.";
+        submitBtn.disabled = true;
+    } else {
+        sundayAlert.style.display = 'none';
+        submitBtn.disabled = false;
+    }
+}
+
+function handleAppointmentSubmit(event) {
+    event.preventDefault();
+    const form = document.getElementById('appointmentForm');
+    const formData = new FormData(form);
+
+    fetch("{{ url_for('patient_book_appointment') }}", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            closeBookingModal();
+            showUpiConfirmation(data);
+        } else {
+            alert(data.error || "Failed to book appointment.");
+        }
+    })
+    .catch(err => {
+        alert("Booking error: " + err);
+    });
+}
+
+// Trigger UPI Payment-style confirmation pop up
+function showUpiConfirmation(data) {
+    document.getElementById('upiDoctorName').innerText = data.doctor_name + " (" + data.hospital_name + ")";
+    document.getElementById('upiDateTime').innerHTML = data.date + " &bull; " + data.timing;
+    document.getElementById('upiVenue').innerText = data.venue;
+    document.getElementById('upiContactPerson').innerText = data.contact_person;
+    document.getElementById('upiContactPhone').innerText = data.contact_phone;
+
+    document.getElementById('upiModal').style.display = 'flex';
+}
+
+function closeUpiModal() {
+    document.getElementById('upiModal').style.display = 'none';
+    window.location.reload();
+}
+</script>
+{% endblock %}

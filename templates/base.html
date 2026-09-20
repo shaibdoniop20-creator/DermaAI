@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Derma AI - Early Dermatological Diagnosis Using CNN{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+    </style>
+</head>
+<body>
+
+    <!-- TOP NAVBAR -->
+    <header class="navbar">
+        <a href="{{ url_for('home') }}" class="brand-container">
+            <div class="brand-icon">🔬</div>
+            <div class="brand-text">
+                <h1>DERMA AI</h1>
+                <span>Intelligent CNN Dermatological System</span>
+            </div>
+        </a>
+
+        <div class="nav-actions">
+            {% if session.get('user_id') %}
+                <span class="user-badge {% if session.get('role') == 'doctor' %}doctor{% endif %}">
+                    {% if session.get('role') == 'doctor' %}🩺 Dr. {% else %}👤 {% endif %}
+                    {{ session.get('full_name') }}
+                    <span style="font-size: 11px; opacity: 0.8; text-transform: uppercase;">({{ session.get('role') }})</span>
+                </span>
+                
+                {% if session.get('role') == 'patient' %}
+                    <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline btn-sm">My Portal</a>
+                {% elif session.get('role') == 'doctor' %}
+                    <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-outline btn-sm">Doctor Console</a>
+                {% endif %}
+                
+                <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm" style="color: var(--danger);">Logout</a>
+            {% else %}
+                <a href="{{ url_for('home') }}" class="btn btn-primary btn-sm">Home & Login</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- FLASH NOTIFICATIONS -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="alert-container">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <span>{{ message }}</span>
+                        <button onclick="this.parentElement.remove()" style="background:none; border:none; cursor:pointer; font-weight:bold; font-size:16px;">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- MAIN BODY CONTENT -->
+    <main class="main-wrapper">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p><strong>Derma AI</strong> &bull; An Intelligent System for Early Dermatological Diagnosis Using CNN &bull; Focus: Vitiligo Detection & Doctor Scheduling</p>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

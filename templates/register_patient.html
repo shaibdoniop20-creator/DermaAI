@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Registration - Derma AI{% endblock %}
+
+{% block content %}
+<div style="max-width: 580px; margin: 30px auto;">
+    <div style="background: white; border-radius: 20px; padding: 36px; box-shadow: var(--shadow-lg); border: 1px solid var(--border-color);">
+        
+        <div style="text-align: center; margin-bottom: 28px;">
+            <div style="width: 54px; height: 54px; border-radius: 14px; background: #e0f2fe; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 12px;">👤</div>
+            <h2 style="font-size: 24px; font-weight: 800; color: #0f172a;">Create Patient Account</h2>
+            <p style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">Register to access CNN skin diagnosis and book doctor appointments.</p>
+        </div>
+
+        <form action="{{ url_for('register_patient') }}" method="POST" id="patientRegForm">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                <div class="form-group">
+                    <label for="first_name">First Name *</label>
+                    <input type="text" id="first_name" name="first_name" class="form-control" placeholder="e.g. Ramesh" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="last_name">Last Name *</label>
+                    <input type="text" id="last_name" name="last_name" class="form-control" placeholder="e.g. Hegde" required>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 14px;">
+                <div class="form-group">
+                    <label for="mobile">Mobile Number *</label>
+                    <input type="tel" id="mobile" name="mobile" class="form-control" placeholder="10-digit Mobile" pattern="[0-9]{10}" title="Please enter a valid 10-digit mobile number" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" name="age" class="form-control" placeholder="e.g. 26" min="1" max="120" value="26">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="city">City Where You Live *</label>
+                <input type="text" id="city" name="city" class="form-control" placeholder="e.g. Dharwad, Hubli, Bangalore" required>
+                <small style="color: var(--text-muted); font-size: 12px;">This helps find the closest dermatological specialists.</small>
+            </div>
+
+            <div style="margin: 20px 0; border-top: 1px solid var(--border-color); padding-top: 16px;">
+                <span style="font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px;">Account Credentials</span>
+            </div>
+
+            <div class="form-group">
+                <label for="username">Set Login ID / Username *</label>
+                <input type="text" id="username" name="username" class="form-control" placeholder="Choose a unique username" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password *</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Re-enter password" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 15px; margin-top: 14px;">
+                Register & Create Profile &rarr;
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 20px; font-size: 13px; color: var(--text-muted);">
+            Already registered? <a href="{{ url_for('home') }}" style="color: var(--primary); font-weight: 700; text-decoration: none;">Login here</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

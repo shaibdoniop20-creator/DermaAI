@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Derma AI: Intelligent Dermatological Diagnosis & Appointments{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <span class="hero-tag">Convolutional Neural Network Powered Healthcare</span>
+    <h2 class="hero-title">Early Dermatological Diagnosis <span>Using CNN</span></h2>
+    <p class="hero-subtitle">
+        Derma AI empowers patients with instant deep-learning screening for skin conditions like Vitiligo, connects you directly with top dermatologists in Dharwad & nearby cities, and simplifies appointment booking.
+    </p>
+
+    <!-- QUICK DEMO PRESETS BAR -->
+    <div style="background: #ffffff; border: 1px dashed #0284c7; max-width: 860px; margin: 0 auto 30px; padding: 14px 20px; border-radius: 12px; font-size: 13px; color: #0369a1; text-align: left; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <strong>Quick Demo Accounts:</strong><br>
+            &bull; Patient: Username <code>patient_john</code> / Pass <code>patient123</code><br>
+            &bull; Doctor (Dharwad): Username <code>dr_sharma</code> / Pass <code>doctor123</code>
+        </div>
+        <div style="display: flex; gap: 8px;">
+            <button onclick="fillLogin('patient', 'patient_john', 'patient123')" class="btn btn-outline btn-sm" style="background:#f0f9ff; color:#0369a1;">Use Patient</button>
+            <button onclick="fillLogin('doctor', 'dr_sharma', 'doctor123')" class="btn btn-outline btn-sm" style="background:#ecfdf5; color:#065f46;">Use Doctor</button>
+        </div>
+    </div>
+
+    <!-- DUAL PERSPECTIVE SECTIONS -->
+    <div class="role-cards-grid">
+
+        <!-- PATIENT SECTION -->
+        <div class="role-card" id="patient-card">
+            <div>
+                <div class="role-icon">👤</div>
+                <h3>Patient Portal</h3>
+                <p>Upload skin images for instant AI diagnosis of Vitiligo, explore certified dermatologists in Dharwad, and book appointments with real-time confirmations.</p>
+
+                <form action="{{ url_for('login') }}" method="POST">
+                    <input type="hidden" name="role" value="patient">
+                    
+                    <div class="form-group">
+                        <label for="patient_username">Patient Login ID / Username</label>
+                        <input type="text" id="patient_username" name="username" class="form-control" placeholder="e.g. patient_john" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="patient_password">Password</label>
+                        <input type="password" id="patient_password" name="password" class="form-control" placeholder="Enter password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
+                        Login as Patient &rarr;
+                    </button>
+                </form>
+            </div>
+
+            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color); text-align: center; font-size: 13px;">
+                New patient? 
+                <a href="{{ url_for('register_patient') }}" style="color: var(--primary); font-weight: 700; text-decoration: none;">
+                    Register as Patient
+                </a>
+            </div>
+        </div>
+
+        <!-- DOCTOR SECTION -->
+        <div class="role-card doctor-card" id="doctor-card">
+            <div>
+                <div class="role-icon">🩺</div>
+                <h3>Doctor Portal</h3>
+                <p>AI-verified medical specialist console. Manage weekly clinic schedules, customize patient capacities, and review or accept appointment requests.</p>
+
+                <form action="{{ url_for('login') }}" method="POST">
+                    <input type="hidden" name="role" value="doctor">
+                    
+                    <div class="form-group">
+                        <label for="doctor_username">Doctor Login ID / Username</label>
+                        <input type="text" id="doctor_username" name="username" class="form-control" placeholder="e.g. dr_sharma" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="doctor_password">Password</label>
+                        <input type="password" id="doctor_password" name="password" class="form-control" placeholder="Enter password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success" style="width: 100%; margin-top: 8px;">
+                        Login as Doctor &rarr;
+                    </button>
+                </form>
+            </div>
+
+            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color); text-align: center; font-size: 13px;">
+                New practitioner? 
+                <a href="{{ url_for('register_doctor') }}" style="color: var(--success-dark); font-weight: 700; text-decoration: none;">
+                    Register as Doctor (with AI Verification)
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function fillLogin(role, user, pass) {
+    if (role === 'patient') {
+        document.getElementById('patient_username').value = user;
+        document.getElementById('patient_password').value = pass;
+        document.getElementById('patient-card').scrollIntoView({ behavior: 'smooth' });
+    } else {
+        document.getElementById('doctor_username').value = user;
+        document.getElementById('doctor_password').value = pass;
+        document.getElementById('doctor-card').scrollIntoView({ behavior: 'smooth' });
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Console - Derma AI{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 30px;">
+    
+    <!-- DOCTOR PROFILE HEADER -->
+    <div class="doctor-header">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+            <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                    <h2 style="font-size: 24px; font-weight: 800; color: #0f172a;">Dr. {{ doctor['first_name'] }} {{ doctor['last_name'] }}</h2>
+                    <span class="verified-doctor-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        AI Verified Doctor
+                    </span>
+                </div>
+                <div style="font-size: 14px; color: var(--primary); font-weight: 700; margin-bottom: 4px;">
+                    🏥 {{ doctor['hospital_name'] }} &bull; {{ doctor['city'] }}
+                </div>
+                <div style="font-size: 13px; color: var(--text-muted);">
+                    <strong>Qualifications:</strong> {{ doctor['ug_degree'] }} | {{ doctor['pg_degree'] }} &bull; 
+                    <strong>Medical License:</strong> <code style="color: var(--primary-dark); font-weight: 700;">{{ doctor['license_no'] }}</code>
+                </div>
+            </div>
+
+            <!-- WEEKLY PATIENT CAPACITY MONITOR -->
+            <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 14px; padding: 14px 20px; min-width: 280px; text-align: right;">
+                <div style="font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Weekly Capacity Monitor</div>
+                <div style="font-size: 20px; font-weight: 800; color: #0f172a; margin: 4px 0;">
+                    {{ accepted_count }} / {{ capacity }} <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Accepted Bookings</span>
+                </div>
+                
+                {% if is_full %}
+                    <span class="status-tag status-unavailable" style="font-size: 12px;">Profile Status: Not available this week (Full)</span>
+                {% else %}
+                    <span class="status-tag status-available" style="font-size: 12px;">Profile Status: Available ({{ capacity - accepted_count }} slots left)</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- SCHEDULE SETTINGS & LEAVE MANAGEMENT (GRID) -->
+    <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; margin-bottom: 30px;">
+        
+        <!-- 1. SCHEDULE & CONSULTATION SLOTS CONFIG -->
+        <div style="background: white; border-radius: 16px; padding: 26px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color);">
+            <div class="section-title">
+                <span>🗓️</span>
+                <h3>Consultation Schedule & Availability Settings</h3>
+            </div>
+            <p class="section-desc">Set your daily weekday clinic hours and maximum patient intake capacity per week.</p>
+
+            <form action="{{ url_for('doctor_update_schedule') }}" method="POST">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div class="form-group">
+                        <label for="morning_slot">Morning Consultation Slot *</label>
+                        <input type="text" id="morning_slot" name="morning_slot" class="form-control" value="{{ doctor['morning_slot'] }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="evening_slot">Evening Consultation Slot *</label>
+                        <input type="text" id="evening_slot" name="evening_slot" class="form-control" value="{{ doctor['evening_slot'] }}" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div class="form-group">
+                        <label for="weekly_capacity">Max Weekly Appointment Capacity</label>
+                        <input type="number" id="weekly_capacity" name="weekly_capacity" class="form-control" value="{{ doctor['weekly_capacity'] }}" min="1" max="100" required>
+                        <small style="color: var(--text-muted); font-size: 11px;">When full, your profile shows 'Not available this week'.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reception_phone">Reception / Front Desk Phone *</label>
+                        <input type="text" id="reception_phone" name="reception_phone" class="form-control" value="{{ doctor['reception_phone'] or doctor['mobile'] }}" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact_person">Whom to call after reaching venue (Contact Person) *</label>
+                    <input type="text" id="contact_person" name="contact_person" class="form-control" value="{{ doctor['contact_person'] }}" required>
+                    <small style="color: var(--text-muted); font-size: 11px;">Shown to patients on the UPI confirmation receipt.</small>
+                </div>
+
+                <!-- SUNDAY OFF NOTICE -->
+                <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 12px; color: #991b1b; display: flex; align-items: center; gap: 8px;">
+                    <span>🛑</span>
+                    <span><strong>System Rule Enforced:</strong> Doctors are automatically <strong>Closed on Sundays</strong>. Patients cannot select Sundays.</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="padding: 10px 20px;">
+                    Update Consultation Schedule &rarr;
+                </button>
+            </form>
+        </div>
+
+        <!-- 2. MANUAL UNAVAILABILITY & LEAVES -->
+        <div style="background: white; border-radius: 16px; padding: 26px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color);">
+            <div class="section-title">
+                <span>🏖️</span>
+                <h3>Manual Unavailability</h3>
+            </div>
+            <p class="section-desc">Mark specific dates when you are away on leave or surgery.</p>
+
+            <form action="{{ url_for('doctor_set_unavailability') }}" method="POST" style="margin-bottom: 20px;">
+                <div class="form-group">
+                    <label for="unavailable_date">Select Date to Mark Unavailable *</label>
+                    <input type="date" id="unavailable_date" name="unavailable_date" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="leave_reason">Reason</label>
+                    <input type="text" id="leave_reason" name="reason" class="form-control" placeholder="e.g. Conference, Out of Station">
+                </div>
+
+                <button type="submit" class="btn btn-outline btn-sm" style="width: 100%;">
+                    + Mark Date as Unavailable
+                </button>
+            </form>
+
+            <div style="border-top: 1px solid var(--border-color); padding-top: 14px;">
+                <h4 style="font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 10px;">Active Leave Dates:</h4>
+                {% if unavailability %}
+                    <ul style="list-style: none; padding: 0;">
+                        {% for u in unavailability %}
+                            <li style="display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 8px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 13px;">
+                                <div>
+                                    <strong>{{ u['unavailable_date'] }}</strong>
+                                    <span style="color: var(--text-muted); font-size: 11px;">({{ u['reason'] }})</span>
+                                </div>
+                                <form action="{{ url_for('doctor_remove_unavailability', unavail_id=u['id']) }}" method="POST">
+                                    <button type="submit" style="background: none; border: none; color: #ef4444; font-weight: 700; cursor: pointer;">&times; Remove</button>
+                                </form>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p style="font-size: 12px; color: var(--text-muted);">No custom leaves marked.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PATIENT APPOINTMENT REQUESTS -->
+    <div style="background: white; border-radius: 16px; padding: 28px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <div>
+                <div class="section-title">
+                    <span>🩺</span>
+                    <h3>Patient Appointment Requests</h3>
+                </div>
+                <p class="section-desc" style="margin-bottom: 0;">Review incoming requests. Once you click <strong>Accept Appointment</strong>, the status is confirmed on the patient's portal.</p>
+            </div>
+            
+            <div style="display: flex; gap: 8px;">
+                <span class="status-tag" style="background: #fef3c7; color: #92400e;">{{ pending_count }} Pending</span>
+                <span class="status-tag status-available">{{ accepted_count }} Accepted This Week</span>
+            </div>
+        </div>
+
+        {% if appointments %}
+            <div style="overflow-x: auto;">
+                <table class="requests-table">
+                    <thead>
+                        <tr>
+                            <th>Patient Details</th>
+                            <th>Requested Date & Slot</th>
+                            <th>Patient Notes / AI Scan</th>
+                            <th>Current Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for apt in appointments %}
+                            <tr>
+                                <td>
+                                    <strong>{{ apt['patient_first'] }} {{ apt['patient_last'] }}</strong><br>
+                                    <span style="font-size: 12px; color: var(--text-muted);">Age: {{ apt['patient_age'] }} &bull; City: {{ apt['patient_city'] }}</span><br>
+                                    <span style="font-size: 12px; color: var(--primary);">📞 {{ apt['patient_mobile'] }}</span>
+                                </td>
+                                <td>
+                                    <strong>{{ apt['appointment_date'] }}</strong><br>
+                                    <span style="font-size: 12px; color: var(--text-muted);">{{ apt['time_slot'] }}</span>
+                                </td>
+                                <td style="max-width: 280px; font-size: 13px;">
+                                    {{ apt['patient_notes'] or 'Routine Skin Check' }}
+                                </td>
+                                <td>
+                                    {% if apt['status'] == 'accepted' %}
+                                        <span class="status-tag status-available">✓ Accepted</span>
+                                    {% elif apt['status'] == 'pending' %}
+                                        <span class="status-tag" style="background: #fef3c7; color: #92400e;">⏳ Pending Acceptance</span>
+                                    {% elif apt['status'] == 'rejected' %}
+                                        <span class="status-tag status-unavailable">✕ Declined</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if apt['status'] == 'pending' %}
+                                        <div style="display: flex; gap: 8px;">
+                                            <form action="{{ url_for('doctor_accept_appointment', appointment_id=apt['id']) }}" method="POST">
+                                                <button type="submit" class="btn btn-success btn-sm">
+                                                    ✓ Accept Appointment
+                                                </button>
+                                            </form>
+                                            <form action="{{ url_for('doctor_reject_appointment', appointment_id=apt['id']) }}" method="POST">
+                                                <button type="submit" class="btn btn-outline btn-sm" style="color: var(--danger);">
+                                                    Decline
+                                                </button>
+                                            </form>
+                                        </div>
+                                    {% elif apt['status'] == 'accepted' %}
+                                        <span style="color: var(--success); font-weight: 700; font-size: 13px;">Confirmed with Patient</span>
+                                    {% else %}
+                                        <span style="color: var(--text-muted); font-size: 13px;">Declined</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+                <div style="font-size: 40px; margin-bottom: 8px;">📬</div>
+                <h4>No appointment requests yet.</h4>
+                <p style="font-size: 13px;">When patients in {{ doctor['city'] }} book an appointment with you, requests will appear here for your approval.</p>
+            </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
