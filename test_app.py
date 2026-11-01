@@ -195,5 +195,52 @@ class DermaAITestCase(unittest.TestCase):
         self.assertFalse(data["success"])
         self.assertIn("Sundays", data["error"])
 
+    def _run_sample_diagnosis(self, sample_filename):
+        """Helper: login as patient_john and POST a sample diagnosis."""
+        self.client.post("/login", data={
+            "role": "patient",
+            "username": "patient_john",
+            "password": "patient123"
+        })
+        res = self.client.post("/patient/diagnose", data={"sample_name": sample_filename})
+        self.assertEqual(res.status_code, 200)
+        data = json.loads(res.get_data(as_text=True))
+        self.assertTrue(data["success"], f"Diagnosis failed for {sample_filename}: {data}")
+        return data
+
+    def test_07_cnn_acne_diagnosis(self):
+        """CNN must identify the acne sample as disease_code='acne'."""
+        data = self._run_sample_diagnosis("sample_acne.jpg")
+        self.assertEqual(data["disease_code"], "acne", f"Expected acne, got: {data['disease_code']}")
+        self.assertGreater(data["confidence"], 70.0)
+        self.assertIn("probabilities", data)
+
+    def test_08_cnn_eczema_diagnosis(self):
+        """CNN must identify the eczema sample as disease_code='eczema'."""
+        data = self._run_sample_diagnosis("sample_eczema.jpg")
+        self.assertEqual(data["disease_code"], "eczema", f"Expected eczema, got: {data['disease_code']}")
+        self.assertGreater(data["confidence"], 70.0)
+
+    def test_09_cnn_psoriasis_diagnosis(self):
+        """CNN must identify the psoriasis sample as disease_code='psoriasis'."""
+        data = self._run_sample_diagnosis("sample_psoriasis.jpg")
+        self.assertEqual(data["disease_code"], "psoriasis", f"Expected psoriasis, got: {data['disease_code']}")
+        self.assertGreater(data["confidence"], 70.0)
+
+    def test_10_cnn_skin_cancer_diagnosis(self):
+        """CNN must flag the skin_cancer sample and set is_urgent=True."""
+        data = self._run_sample_diagnosis("sample_skin_cancer.jpg")
+        self.assertEqual(data["disease_code"], "skin_cancer", f"Expected skin_cancer, got: {data['disease_code']}")
+        self.assertGreater(data["confidence"], 70.0)
+        self.assertTrue(data.get("is_urgent"), "Skin cancer should set is_urgent=True")
+
+    def test_11_cnn_normal_diagnosis(self):
+        """CNN must identify the normal sample as disease_code='normal'."""
+        data = self._run_sample_diagnosis("sample_normal.jpg")
+        self.assertEqual(data["disease_code"], "normal", f"Expected normal, got: {data['disease_code']}")
+        self.assertGreater(data["confidence"], 70.0)
+        self.assertFalse(data.get("is_urgent", False))
+
+
 if __name__ == "__main__":
     unittest.main()

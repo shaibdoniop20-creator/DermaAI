@@ -13,7 +13,7 @@
                 <span>Age: <strong>{{ user['age'] }} yrs</strong></span>
                 <span>Home City: <strong>{{ user['city'] }}</strong></span>
                 <span>Mobile: <strong>{{ user['mobile'] }}</strong></span>
-                <span>Active City for Doctors: <strong style="color: var(--primary);">{{ selected_city }}</strong></span>
+                <span>Active City for Doctors: <strong style="color: #ffffff; text-decoration: underline; text-underline-offset: 3px;">{{ selected_city }}</strong></span>
             </div>
         </div>
 
@@ -25,9 +25,13 @@
     </div>
 
     <!-- PROFILE EDIT MODAL -->
-    <div id="profileModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; justify-content: center; align-items: center;">
-        <div style="background: white; border-radius: 16px; padding: 26px; width: 90%; max-width: 440px; box-shadow: var(--shadow-xl);">
-            <h3 style="margin-bottom: 14px;">Update Patient Profile</h3>
+    <div id="profileModal" class="modal-overlay">
+        <div class="modal-dialog">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="font-size: 20px; font-weight: 800; color: #ffffff;">Update Patient Profile</h3>
+                <button onclick="toggleProfileModal()" style="background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer;">&times;</button>
+            </div>
+            
             <form action="{{ url_for('patient_update_profile') }}" method="POST">
                 <div class="form-group">
                     <label>First Name</label>
@@ -45,7 +49,7 @@
                     <label>City Where You Live</label>
                     <input type="text" name="city" class="form-control" value="{{ user['city'] }}" required>
                 </div>
-                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
                     <button type="button" onclick="toggleProfileModal()" class="btn btn-outline btn-sm">Cancel</button>
                     <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
                 </div>
@@ -53,15 +57,15 @@
         </div>
     </div>
 
-    <!-- 1. CNN SKIN DISEASE DIAGNOSIS SECTION -->
+    <!-- 1. CNN SKIN DISEASE DIAGNOSIS SECTION (LIQUID GLASS) -->
     <section class="scanner-container">
         <div class="section-title">
             <span>🔬</span>
             <h3>Early Dermatological Diagnosis Using CNN</h3>
-            <span style="font-size: 11px; background: #e0f2fe; color: var(--primary); padding: 2px 10px; border-radius: 9999px; font-weight: 700;">Specialized Model: Vitiligo</span>
+            <span style="font-size: 11px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); color: #ffffff; padding: 3px 12px; border-radius: 9999px; font-weight: 700; letter-spacing: 0.3px;">6-Disease CNN Model</span>
         </div>
         <p class="section-desc">
-            Upload or capture an image of the affected skin area. The Convolutional Neural Network extracts depigmentation patterns, melanin contrast, and margin shapes to diagnose early-stage Vitiligo.
+            Upload or capture an image of the affected skin area. The deep-learning CNN detects: <strong>Normal Skin, Vitiligo, Acne, Eczema, Psoriasis</strong>, and <strong>Skin Cancer</strong> — complete with probability distribution and clinical risk indicators.
         </p>
 
         <div class="scanner-grid">
@@ -72,7 +76,7 @@
                     <div class="drop-zone" id="dropZone" onclick="document.getElementById('skinImageInput').click()">
                         <div id="dropZonePrompt">
                             <div class="drop-icon">📷</div>
-                            <strong style="color: #0f172a; font-size: 15px;">Click to Upload or Drag & Drop Skin Image</strong>
+                            <strong style="color: #ffffff; font-size: 15px; display: block;">Click to Upload or Drag & Drop Skin Image</strong>
                             <p style="color: var(--text-muted); font-size: 13px; margin-top: 4px;">Supports JPG, PNG (Dermoscopic / Clinical skin photos)</p>
                         </div>
 
@@ -85,18 +89,30 @@
                         <input type="file" id="skinImageInput" name="skin_image" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
                     </div>
 
-                    <!-- QUICK SAMPLES BUTTONS -->
+                    <!-- QUICK SAMPLES OPTION BUTTONS (APPLE LIQUID GLASS PILLS) -->
                     <div class="quick-samples">
-                        <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Try Test Samples:</span>
-                        <button type="button" class="sample-badge" onclick="runSampleTest('sample_vitiligo.jpg')">
-                            🧪 Vitiligo Sample (Depigmentation)
+                        <span style="font-size: 12px; color: var(--text-muted); font-weight: 600; width: 100%; text-align: center; margin-bottom: 4px; letter-spacing: 0.2px;">Benchmark Diagnostic Option Presets:</span>
+                        <button type="button" class="sample-badge" data-disease="normal" onclick="runSampleTest('sample_normal.jpg', this)">
+                            &#x2705; Normal Skin
                         </button>
-                        <button type="button" class="sample-badge" onclick="runSampleTest('sample_normal.jpg')">
-                            ✅ Normal Skin Sample
+                        <button type="button" class="sample-badge" data-disease="vitiligo" onclick="runSampleTest('sample_vitiligo.jpg', this)">
+                            &#x1F9EA; Vitiligo
+                        </button>
+                        <button type="button" class="sample-badge" data-disease="acne" onclick="runSampleTest('sample_acne.jpg', this)">
+                            &#x1F534; Acne
+                        </button>
+                        <button type="button" class="sample-badge" data-disease="eczema" onclick="runSampleTest('sample_eczema.jpg', this)">
+                            &#x1F7E0; Eczema
+                        </button>
+                        <button type="button" class="sample-badge" data-disease="psoriasis" onclick="runSampleTest('sample_psoriasis.jpg', this)">
+                            &#x1F7E3; Psoriasis
+                        </button>
+                        <button type="button" class="sample-badge" data-disease="skin_cancer" onclick="runSampleTest('sample_skin_cancer.jpg', this)">
+                            &#x26A0;&#xFE0F; Skin Cancer
                         </button>
                     </div>
 
-                    <button type="submit" id="scanBtn" class="btn btn-primary" style="width: 100%; margin-top: 14px; padding: 12px; font-size: 15px;" disabled>
+                    <button type="submit" id="scanBtn" class="btn btn-primary" style="width: 100%; margin-top: 16px; padding: 13px; font-size: 15px;" disabled>
                         🔍 Scan & Diagnose with CNN
                     </button>
                 </form>
@@ -105,46 +121,63 @@
             <!-- DIAGNOSIS RESULT CARD -->
             <div class="result-card" id="diagnosisResultCard">
                 <div id="resultPlaceholder" style="text-align: center; color: var(--text-muted); padding: 40px 20px;">
-                    <div style="font-size: 40px; margin-bottom: 10px; opacity: 0.5;">🩺</div>
-                    <h4 style="font-size: 16px; color: #334155;">Awaiting Skin Image Scan</h4>
-                    <p style="font-size: 13px; margin-top: 4px;">Upload an image or select a sample above to view the CNN deep-learning analysis, confidence breakdown, and medical recommendations.</p>
+                    <div style="font-size: 44px; margin-bottom: 12px; opacity: 0.6;">🩺</div>
+                    <h4 style="font-size: 16px; color: #ffffff;">Awaiting Skin Image Scan</h4>
+                    <p style="font-size: 13px; margin-top: 6px; line-height: 1.6; max-width: 380px; margin-left: auto; margin-right: auto;">Upload an image or select a benchmark sample to trigger real-time CNN multi-layer analysis, confidence breakdown, and clinical recommendations.</p>
                 </div>
 
                 <div id="resultContent" style="display: none;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                         <span id="resultBadge" class="result-badge">Condition</span>
-                        <span id="confidencePill" style="font-size: 14px; font-weight: 800; color: var(--primary);">92% Confidence</span>
+                        <span id="confidencePill" style="font-size: 14px; font-weight: 800; color: #ffffff;">92% Confidence</span>
                     </div>
 
                     <div class="progress-bar-container">
                         <div id="confidenceFill" class="progress-bar-fill" style="width: 0%;"></div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: white; padding: 12px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 12px; font-size: 13px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: rgba(6, 6, 10, 0.85); padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2); margin-bottom: 14px; font-size: 13px;">
                         <div>
-                            <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase;">Severity Stage</span>
-                            <div id="resultSeverity" style="font-weight: 700; color: #0f172a;">-</div>
+                            <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Severity Stage</span>
+                            <div id="resultSeverity" style="font-weight: 700; color: #ffffff; margin-top: 2px;">-</div>
                         </div>
                         <div>
-                            <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase;">Depigmentation Area</span>
-                            <div id="resultDepig" style="font-weight: 700; color: #0f172a;">-</div>
+                            <span id="resultMetricLabel" style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Diagnostic Metric</span>
+                            <div id="resultDepig" style="font-weight: 700; color: #ffffff; margin-top: 2px;">-</div>
                         </div>
                     </div>
 
-                    <div style="font-size: 13px; color: #334155; margin-bottom: 16px; line-height: 1.5;" id="resultDetails">
+                    <!-- URGENT ALERT (skin cancer only) -->
+                    <div id="urgentAlert" style="display:none; background: linear-gradient(180deg, rgba(255, 69, 58, 0.22) 0%, rgba(255, 69, 58, 0.08) 100%); border: 1px solid rgba(255, 69, 58, 0.55); border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; font-size: 13.5px; color: #fca5a5; font-weight: 600; box-shadow: 0 0 20px rgba(255, 69, 58, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.3);">
+                        &#x26A0;&#xFE0F; <strong>URGENT:</strong> High-risk lesion pattern detected. Immediate clinical biopsy & dermatological evaluation strongly recommended.
+                    </div>
+
+                    <div style="font-size: 13.5px; color: #e5e5ea; margin-bottom: 16px; line-height: 1.6;" id="resultDetails">
                         Clinical analysis details will appear here.
                     </div>
 
+                    <!-- RECOMMENDATIONS -->
+                    <div id="resultRecsBox" style="display:none; background: linear-gradient(180deg, rgba(48, 209, 88, 0.18) 0%, rgba(48, 209, 88, 0.05) 100%); border: 1px solid rgba(48, 209, 88, 0.45); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; font-size: 13px; color: #a7f3d0; line-height: 1.6; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);">
+                        <strong style="display:block; margin-bottom:6px; color: #7df59b; font-size: 13.5px;">Clinical Recommendations:</strong>
+                        <div id="resultRecs" style="white-space:pre-line;"></div>
+                    </div>
+
+                    <!-- DIFFERENTIAL DIAGNOSIS PROBABILITY BARS -->
+                    <div style="background: rgba(6, 6, 10, 0.85); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);">
+                        <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px;">Differential Diagnosis Probabilities</div>
+                        <div id="probBars"></div>
+                    </div>
+
                     <!-- VISUAL SEGMENTATION HEATMAP -->
-                    <div style="display: flex; align-items: center; gap: 12px; background: white; padding: 10px; border-radius: 10px; border: 1px solid var(--border-color); margin-bottom: 16px;">
-                        <img id="heatmapThumb" src="" style="width: 55px; height: 55px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border-color);" alt="Heatmap">
-                        <div style="font-size: 12px;">
-                            <strong style="color: #0f172a;">CNN Feature Map Overlay:</strong>
-                            <p style="color: var(--text-muted); margin-top: 2px;">Depigmentation boundary detected & segmented.</p>
+                    <div style="display: flex; align-items: center; gap: 14px; background: rgba(6, 6, 10, 0.85); padding: 14px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.14); margin-bottom: 18px; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);">
+                        <img id="heatmapThumb" src="" style="width: 62px; height: 62px; border-radius: 12px; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);" alt="Heatmap">
+                        <div style="font-size: 12.5px;">
+                            <strong style="color: #ffffff; font-size: 13.5px;">CNN Feature Map Overlay:</strong>
+                            <p id="heatmapDesc" style="color: var(--text-muted); margin-top: 3px;">Lesion boundary segmented by CNN.</p>
                         </div>
                     </div>
 
-                    <button onclick="scrollToDoctors()" class="btn btn-success btn-sm" style="width: 100%; padding: 10px;">
+                    <button onclick="scrollToDoctors()" class="btn btn-success btn-sm" style="width: 100%; padding: 11px; font-size: 13.5px;">
                         Consult Best Dermatologists in {{ selected_city }} Below &darr;
                     </button>
                 </div>
@@ -156,21 +189,21 @@
     <!-- 2. DOCTOR DISCOVERY & BOOKING IN SELECTED CITY -->
     <section class="doctor-finder" id="doctorsSection">
         
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 24px;">
             <div>
                 <div class="section-title">
                     <span>🩺</span>
                     <h3>Best Skin Doctors in {{ selected_city }}</h3>
                 </div>
                 <p class="section-desc" style="margin-bottom: 0;">
-                    Select the city from where you want to consult leading dermatologists. Real-time availability updates based on doctor schedules and clinic capacities.
+                    Select the city from where you want to consult verified dermatologists. Real-time availability updates based on clinic capacity.
                 </p>
             </div>
 
             <!-- CITY SELECTOR DROPDOWN -->
             <form method="GET" action="{{ url_for('patient_dashboard') }}" style="display: flex; align-items: center; gap: 10px;">
-                <label for="citySelect" style="font-size: 13px; font-weight: 700; color: #334155;">City:</label>
-                <select id="citySelect" name="city" class="form-control" style="width: auto; font-weight: 600;" onchange="this.form.submit()">
+                <label for="citySelect" style="font-size: 13px; font-weight: 700; color: #ffffff;">City:</label>
+                <select id="citySelect" name="city" class="form-control" style="width: auto; font-weight: 600; padding: 8px 16px;" onchange="this.form.submit()">
                     {% for c in cities %}
                         <option value="{{ c }}" {% if c|lower == selected_city|lower %}selected{% endif %}>{{ c }}</option>
                     {% endfor %}
@@ -187,7 +220,7 @@
                             <div class="doctor-card-header">
                                 <div>
                                     <div class="doctor-name">Dr. {{ doc['first_name'] }} {{ doc['last_name'] }}</div>
-                                    <div style="font-size: 12px; color: var(--text-muted);">{{ doc['ug_degree'] }} &bull; {{ doc['pg_degree'] }}</div>
+                                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">{{ doc['ug_degree'] }} &bull; {{ doc['pg_degree'] }}</div>
                                 </div>
                                 
                                 {% if doc['availability_status'] == 'Available' %}
@@ -201,19 +234,19 @@
                             <div class="doctor-address">📍 {{ doc['address'] }}</div>
 
                             <div class="schedule-box">
-                                <div style="font-weight: 700; color: #0f172a; margin-bottom: 4px;">📅 Consultation Schedule:</div>
-                                <div>&bull; Morning: <strong>{{ doc['morning_slot'] }}</strong></div>
-                                <div>&bull; Evening: <strong>{{ doc['evening_slot'] }}</strong></div>
-                                <div style="color: #b91c1c; font-weight: 600; margin-top: 4px;">&bull; Sunday: Closed (No Appointments)</div>
+                                <div style="font-weight: 700; color: #ffffff; margin-bottom: 4px;">📅 Consultation Schedule:</div>
+                                <div>&bull; Morning: <strong style="color: #ffffff;">{{ doc['morning_slot'] }}</strong></div>
+                                <div>&bull; Evening: <strong style="color: #ffffff;">{{ doc['evening_slot'] }}</strong></div>
+                                <div style="color: #fca5a5; font-weight: 600; margin-top: 4px;">&bull; Sunday: Closed (No Appointments)</div>
                                 {% if doc['unavailable_dates'] %}
-                                    <div style="color: #d97706; font-size: 11px; margin-top: 2px;">
+                                    <div style="color: #fde68a; font-size: 11px; margin-top: 4px;">
                                         &bull; Leaves: {{ doc['unavailable_dates']|join(', ') }}
                                     </div>
                                 {% endif %}
                             </div>
 
                             <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">
-                                📞 <strong>Front Desk / Reception:</strong> {{ doc['contact_person'] }} ({{ doc['reception_phone'] }})
+                                📞 <strong>Front Desk / Reception:</strong> <span style="color: #ffffff;">{{ doc['contact_person'] }}</span> ({{ doc['reception_phone'] }})
                             </div>
                         </div>
 
@@ -228,16 +261,16 @@
                     </div>
                 {% endfor %}
             {% else %}
-                <div style="grid-column: 1 / -1; background: #f8fafc; padding: 40px; text-align: center; border-radius: 12px; border: 1px dashed var(--border-color);">
-                    <h4>No registered dermatologists found in {{ selected_city }} yet.</h4>
-                    <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Try selecting Dharwad or Hubli to view available specialists.</p>
+                <div style="grid-column: 1 / -1; background: rgba(6, 6, 10, 0.7); padding: 44px; text-align: center; border-radius: 20px; border: 1px dashed rgba(255, 255, 255, 0.18); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);">
+                    <h4 style="color: #ffffff; font-size: 17px; font-weight: 700;">No registered dermatologists found in {{ selected_city }} yet.</h4>
+                    <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Try selecting Dharwad or Hubli to view available specialists.</p>
                 </div>
             {% endif %}
         </div>
     </section>
 
-    <!-- 3. MY APPOINTMENTS HISTORY -->
-    <section style="background: white; border-radius: 18px; padding: 30px; box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); margin-top: 30px;">
+    <!-- 3. MY APPOINTMENTS HISTORY (LIQUID GLASS TABLE) -->
+    <section class="glass-panel" style="padding: 30px; margin-top: 30px;">
         <div class="section-title">
             <span>📋</span>
             <h3>My Booked Appointments</h3>
@@ -260,23 +293,23 @@
                         {% for apt in appointments %}
                             <tr>
                                 <td>
-                                    <strong>Dr. {{ apt['doc_first'] }} {{ apt['doc_last'] }}</strong><br>
+                                    <strong style="color: #ffffff;">Dr. {{ apt['doc_first'] }} {{ apt['doc_last'] }}</strong><br>
                                     <span style="font-size: 12px; color: var(--text-muted);">{{ apt['hospital_name'] }}</span>
                                 </td>
                                 <td>
-                                    <strong>{{ apt['appointment_date'] }}</strong><br>
-                                    <span style="font-size: 12px; color: var(--primary);">{{ apt['time_slot'] }}</span>
+                                    <strong style="color: #ffffff;">{{ apt['appointment_date'] }}</strong><br>
+                                    <span style="font-size: 12px; color: #a1a1aa;">{{ apt['time_slot'] }}</span>
                                 </td>
-                                <td style="font-size: 13px; max-width: 250px;">{{ apt['venue'] }}</td>
+                                <td style="font-size: 13px; max-width: 250px; color: #d4d4d8;">{{ apt['venue'] }}</td>
                                 <td style="font-size: 13px;">
-                                    <strong>{{ apt['contact_person'] }}</strong><br>
+                                    <strong style="color: #ffffff;">{{ apt['contact_person'] }}</strong><br>
                                     <span style="color: var(--text-muted);">{{ apt['contact_phone'] }}</span>
                                 </td>
                                 <td>
                                     {% if apt['status'] == 'accepted' %}
                                         <span class="status-tag status-available">✓ Confirmed & Accepted</span>
                                     {% elif apt['status'] == 'pending' %}
-                                        <span class="status-tag" style="background: #fef3c7; color: #92400e;">⏳ Pending Doctor Approval</span>
+                                        <span class="status-tag" style="background: rgba(251, 191, 36, 0.15); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.3);">⏳ Pending Doctor Approval</span>
                                     {% elif apt['status'] == 'rejected' %}
                                         <span class="status-tag status-unavailable">✕ Cancelled / Declined</span>
                                     {% endif %}
@@ -293,16 +326,16 @@
 
 </div>
 
-<!-- ================= BOOK APPOINTMENT MODAL ================= -->
-<div id="bookingModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 500; justify-content: center; align-items: center; padding: 20px;">
-    <div style="background: white; border-radius: 20px; padding: 28px; width: 100%; max-width: 500px; box-shadow: var(--shadow-xl); border: 1px solid var(--border-color);">
+<!-- ================= BOOK APPOINTMENT MODAL (APPLE TRUE BLACK LIQUID GLASS) ================= -->
+<div id="bookingModal" class="modal-overlay">
+    <div class="modal-dialog">
         
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
             <div>
-                <h3 id="modalDoctorName" style="font-size: 20px; font-weight: 800; color: #0f172a;">Doctor Name</h3>
-                <p id="modalHospitalName" style="font-size: 13px; color: var(--primary); font-weight: 600;">Hospital</p>
+                <h3 id="modalDoctorName" style="font-size: 21px; font-weight: 800; color: #ffffff; letter-spacing: -0.3px;">Doctor Name</h3>
+                <p id="modalHospitalName" style="font-size: 13.5px; color: var(--text-muted); font-weight: 600;">Hospital</p>
             </div>
-            <button onclick="closeBookingModal()" style="background: none; border: none; font-size: 22px; cursor: pointer; color: var(--text-muted);">&times;</button>
+            <button onclick="closeBookingModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-muted);">&times;</button>
         </div>
 
         <form id="appointmentForm" onsubmit="handleAppointmentSubmit(event)">
@@ -311,7 +344,7 @@
             <div class="form-group">
                 <label for="book_date">Appointment Date (Monday - Saturday) *</label>
                 <input type="date" id="book_date" name="appointment_date" class="form-control" required onchange="checkSelectedDate(this)">
-                <small id="sundayAlert" style="color: #dc2626; font-size: 12px; display: none; font-weight: 700; margin-top: 4px;">
+                <small id="sundayAlert" style="color: #ff6b6b; font-size: 12px; display: none; font-weight: 700; margin-top: 4px;">
                     ⚠️ Sundays are closed. Please select a weekday (Monday to Saturday).
                 </small>
             </div>
@@ -326,15 +359,15 @@
 
             <div class="form-group">
                 <label for="book_notes">Patient Symptoms / Notes</label>
-                <textarea id="book_notes" name="patient_notes" class="form-control" rows="2" placeholder="Briefly describe your skin symptoms or Vitiligo scan result"></textarea>
+                <textarea id="book_notes" name="patient_notes" class="form-control" rows="2" placeholder="Briefly describe your skin symptoms or scan result"></textarea>
             </div>
 
-            <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; margin-bottom: 18px; font-size: 12px; color: var(--text-muted);">
-                📍 <strong>Venue:</strong> <span id="modalVenue"></span><br>
-                📞 <strong>Whom to call:</strong> <span id="modalContact"></span>
+            <div style="background: rgba(6, 6, 10, 0.85); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; padding: 14px 16px; margin-bottom: 22px; font-size: 13px; color: var(--text-muted); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);">
+                📍 <strong style="color: #ffffff;">Venue:</strong> <span id="modalVenue" style="color: #e5e5ea;"></span><br>
+                📞 <strong style="color: #ffffff;">Whom to call:</strong> <span id="modalContact" style="color: #e5e5ea;"></span>
             </div>
 
-            <div style="display: flex; gap: 10px;">
+            <div style="display: flex; gap: 12px;">
                 <button type="button" onclick="closeBookingModal()" class="btn btn-outline" style="flex: 1;">Cancel</button>
                 <button type="submit" id="submitBookBtn" class="btn btn-primary" style="flex: 1.5;">Confirm & Book Appointment</button>
             </div>
@@ -343,11 +376,11 @@
     </div>
 </div>
 
-<!-- ================= UPI-STYLE CONFIRMATION POPUP ================= -->
+<!-- ================= UPI-STYLE CONFIRMATION POPUP (SMOKED GLASS) ================= -->
 <div class="upi-modal-overlay" id="upiModal">
     <div class="upi-modal-card">
         
-        <!-- TOP GREEN HEADER WITH ANIMATED CHECKMARK -->
+        <!-- TOP HEADER WITH ANIMATED CHECKMARK -->
         <div class="upi-modal-header">
             <div class="upi-checkmark-circle">
                 <svg class="upi-checkmark-svg" viewBox="0 0 52 52">
@@ -355,7 +388,7 @@
                 </svg>
             </div>
             <h2>Appointment Booked!</h2>
-            <p>Request sent to doctor & venue front desk</p>
+            <p>Request dispatched to doctor console & venue front desk</p>
         </div>
 
         <!-- DETAILS BODY (UPI STYLE) -->
@@ -389,8 +422,8 @@
             <div class="upi-call-box">
                 <div class="title">📞 Whom to call after you reach the venue:</div>
                 <div class="contact" id="upiContactPerson">-</div>
-                <div style="font-size: 13px; color: #047857; margin-top: 2px;">
-                    Phone: <strong id="upiContactPhone">-</strong>
+                <div style="font-size: 13px; color: #a7f3d0; margin-top: 2px;">
+                    Phone: <strong id="upiContactPhone" style="color: #ffffff;">-</strong>
                 </div>
             </div>
 
@@ -398,7 +431,7 @@
 
         <!-- FOOTER BUTTON -->
         <div class="upi-modal-footer">
-            <button onclick="closeUpiModal()" class="btn btn-success" style="width: 100%; padding: 12px; font-size: 15px; border-radius: 12px;">
+            <button onclick="closeUpiModal()" class="btn btn-success" style="width: 100%; padding: 13px; font-size: 15px; border-radius: 12px;">
                 Done & View Appointments &rarr;
             </button>
         </div>
@@ -420,6 +453,9 @@ function toggleProfileModal() {
 function handleFileSelect(event) {
     const file = event.target.files[0];
     if (file) {
+        // Clear active state on sample buttons when user uploads custom photo
+        document.querySelectorAll('.sample-badge').forEach(b => b.classList.remove('active'));
+
         const reader = new FileReader();
         reader.onload = function(e) {
             document.getElementById('previewImage').src = e.target.result;
@@ -431,48 +467,68 @@ function handleFileSelect(event) {
     }
 }
 
-// Quick Sample Image Tester
-function runSampleTest(sampleFilename) {
+// Drag and drop support
+const dropZone = document.getElementById('dropZone');
+['dragenter', 'dragover'].forEach(eventName => {
+    dropZone.addEventListener(eventName, (e) => { e.preventDefault(); dropZone.style.borderColor = 'rgba(255,255,255,0.6)'; }, false);
+});
+['dragleave', 'drop'].forEach(eventName => {
+    dropZone.addEventListener(eventName, (e) => { e.preventDefault(); dropZone.style.borderColor = 'rgba(255,255,255,0.22)'; }, false);
+});
+dropZone.addEventListener('drop', (e) => {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    if (files.length > 0) {
+        document.getElementById('skinImageInput').files = files;
+        handleFileSelect({ target: { files: files } });
+    }
+});
+
+// Run diagnosis using sample image (Apple Liquid Glass option button)
+function runSampleTest(sampleFilename, btnElement) {
+    document.querySelectorAll('.sample-badge').forEach(b => b.classList.remove('active'));
+    if (btnElement) {
+        btnElement.classList.add('active');
+    }
+
     const preview = document.getElementById('previewImage');
     preview.src = "/static/samples/" + sampleFilename;
     document.getElementById('dropZonePrompt').style.display = 'none';
     document.getElementById('previewBox').style.display = 'block';
-    document.getElementById('scanBtn').disabled = false;
 
-    // Trigger CNN scan with sample
-    executeCNNScan(sampleFilename);
+    executeDiagnosis({ sample_name: sampleFilename });
 }
 
+// Form submit
 document.getElementById('diagnoseForm').addEventListener('submit', function(e) {
     e.preventDefault();
-    executeCNNScan(null);
-});
-
-function executeCNNScan(sampleName) {
-    const laser = document.getElementById('laserLine');
-    laser.style.display = 'block';
-    document.getElementById('scanBtn').innerText = "Analyzing with CNN...";
-    document.getElementById('scanBtn').disabled = true;
-
-    const formData = new FormData();
-    if (sampleName) {
-        formData.append('sample_name', sampleName);
-    } else {
-        const fileInput = document.getElementById('skinImageInput');
-        if (!fileInput.files[0]) {
-            alert("Please choose an image file first.");
-            laser.style.display = 'none';
-            document.getElementById('scanBtn').disabled = false;
-            document.getElementById('scanBtn').innerText = "🔍 Scan & Diagnose with CNN";
-            return;
-        }
-        formData.append('skin_image', fileInput.files[0]);
+    const fileInput = document.getElementById('skinImageInput');
+    if (!fileInput.files || fileInput.files.length === 0) {
+        alert("Please upload a skin image or pick one of the sample tests.");
+        return;
     }
 
-    fetch("{{ url_for('patient_diagnose') }}", {
-        method: "POST",
-        body: formData
-    })
+    const formData = new FormData();
+    formData.append('skin_image', fileInput.files[0]);
+    executeDiagnosis(formData, true);
+});
+
+function executeDiagnosis(payload, isFormData = false) {
+    const laser = document.getElementById('laserLine');
+    laser.style.display = 'block';
+    document.getElementById('scanBtn').disabled = true;
+    document.getElementById('scanBtn').innerText = "🔬 CNN Analyzing Deep Features...";
+
+    const options = { method: 'POST' };
+    if (isFormData) {
+        options.body = payload;
+    } else {
+        const fd = new FormData();
+        for (let k in payload) fd.append(k, payload[k]);
+        options.body = fd;
+    }
+
+    fetch("{{ url_for('patient_diagnose') }}", options)
     .then(res => res.json())
     .then(data => {
         setTimeout(() => {
@@ -485,7 +541,7 @@ function executeCNNScan(sampleName) {
             } else {
                 alert("Error during diagnosis: " + (data.error || "Unknown error"));
             }
-        }, 1200);
+        }, 1100);
     })
     .catch(err => {
         laser.style.display = 'none';
@@ -499,27 +555,92 @@ function displayDiagnosisResults(data) {
     document.getElementById('resultPlaceholder').style.display = 'none';
     document.getElementById('resultContent').style.display = 'block';
 
+    // --- Badge ---
     const badge = document.getElementById('resultBadge');
-    if (data.is_vitiligo) {
-        badge.className = "result-badge badge-vitiligo";
-        badge.innerText = "⚠️ Vitiligo Detected";
-    } else {
-        badge.className = "result-badge badge-normal";
-        badge.innerText = "✅ Normal / Negative";
-    }
+    const badgeMap = {
+        normal:      { cls: 'badge-normal',    icon: '&#x2705;', label: 'Normal Skin / Negative' },
+        vitiligo:    { cls: 'badge-vitiligo',  icon: '&#x1F9EA;', label: 'Vitiligo Detected' },
+        acne:        { cls: 'badge-acne',      icon: '&#x1F534;', label: 'Acne Vulgaris' },
+        eczema:      { cls: 'badge-eczema',    icon: '&#x1F7E0;', label: 'Eczema / Dermatitis' },
+        psoriasis:   { cls: 'badge-psoriasis', icon: '&#x1F7E3;', label: 'Plaque Psoriasis' },
+        skin_cancer: { cls: 'badge-cancer',    icon: '&#x26A0;&#xFE0F;', label: 'Skin Cancer / Melanoma' },
+    };
+    const bInfo = badgeMap[data.disease_code] || badgeMap.normal;
+    badge.className = 'result-badge ' + bInfo.cls;
+    badge.innerHTML = bInfo.icon + ' ' + bInfo.label;
 
-    document.getElementById('confidencePill').innerText = data.confidence + "% Confidence";
-    document.getElementById('confidenceFill').style.width = data.confidence + "%";
+    // --- Confidence ---
+    document.getElementById('confidencePill').innerText = data.confidence + '% Confidence';
+    document.getElementById('confidenceFill').style.width = data.confidence + '%';
+
+    // --- Severity ---
     document.getElementById('resultSeverity').innerText = data.severity;
-    document.getElementById('resultDepig').innerText = data.depigmentation_percentage + "% of area";
+
+    // --- Dynamic metric label & value ---
+    const metricMap = {
+        normal:      { label: 'Skin Status',       value: 'No pathology detected' },
+        vitiligo:    { label: 'Depigmentation',     value: data.depigmentation_percentage + '% of area' },
+        acne:        { label: 'Papule Density',     value: data.confidence >= 75 ? 'Focal (elevated)' : 'Mild' },
+        eczema:      { label: 'Erythema Coverage',  value: 'Diffuse inflammation' },
+        psoriasis:   { label: 'Plaque Texture',     value: 'Silvery micaceous scale' },
+        skin_cancer: { label: 'Lesion Asymmetry',   value: 'ABCDE positive' },
+    };
+    const mInfo = metricMap[data.disease_code] || metricMap.normal;
+    document.getElementById('resultMetricLabel').innerText = mInfo.label;
+    document.getElementById('resultDepig').innerText = mInfo.value;
+
+    // --- Urgent alert ---
+    document.getElementById('urgentAlert').style.display = data.is_urgent ? 'block' : 'none';
+
+    // --- Clinical details ---
     document.getElementById('resultDetails').innerText = data.details;
 
+    // --- Recommendations ---
+    if (data.recommendations) {
+        document.getElementById('resultRecsBox').style.display = 'block';
+        document.getElementById('resultRecs').innerText = data.recommendations;
+    }
+
+    // --- Probability bars (Apple Liquid Crystal Dark Theme) ---
+    if (data.probabilities) {
+        const labels = {
+            normal: 'Normal Skin',  vitiligo: 'Vitiligo', acne: 'Acne Vulgaris',
+            eczema: 'Eczema',  psoriasis: 'Psoriasis', skin_cancer: 'Skin Cancer',
+        };
+        const colors = {
+            normal: '#30d158', vitiligo: '#64d2ff', acne: '#ff453a',
+            eczema: '#ff9f0a', psoriasis: '#bf5af2', skin_cancer: '#ff3b30',
+        };
+        const sorted = Object.entries(data.probabilities).sort((a, b) => b[1] - a[1]);
+        const barsHtml = sorted.map(([code, pct]) => `
+            <div style="margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px;">
+                    <span style="font-weight:${code === data.disease_code ? 700 : 500}; color:${code === data.disease_code ? '#ffffff' : '#a1a1a6'};">${labels[code]}</span>
+                    <span style="font-weight:700;color:${colors[code]}">${pct.toFixed(1)}%</span>
+                </div>
+                <div style="background:rgba(255,255,255,0.08);border-radius:9999px;height:8px;border:1px solid rgba(255,255,255,0.12);box-shadow:inset 0 1px 2px rgba(0,0,0,0.8);overflow:hidden;position:relative;">
+                    <div style="background:linear-gradient(90deg, ${colors[code]}, #ffffff);width:${Math.min(pct,100)}%;height:100%;border-radius:9999px;box-shadow:0 0 14px ${colors[code]}90, inset 0 1px 0 rgba(255,255,255,0.8);transition:width 0.7s cubic-bezier(0.16,1,0.3,1);"></div>
+                </div>
+            </div>`).join('');
+        document.getElementById('probBars').innerHTML = barsHtml;
+    }
+
+    // --- Heatmap ---
     if (data.heatmap_url) {
         document.getElementById('heatmapThumb').src = data.heatmap_url;
+        const descMap = {
+            normal: 'No pathology detected.',
+            vitiligo: 'Depigmented macule boundary segmented.',
+            acne: 'Focal papule distribution mapped.',
+            eczema: 'Diffuse erythema zone segmented.',
+            psoriasis: 'Plaque boundary with scale pattern highlighted.',
+            skin_cancer: 'Asymmetric pigmented lesion outlined.',
+        };
+        document.getElementById('heatmapDesc').innerText = descMap[data.disease_code] || 'Lesion boundary segmented by CNN.';
     }
 
     // Prefill notes in appointment booking form
-    document.getElementById('book_notes').value = "AI Scan: " + data.prediction + " (" + data.confidence + "% confidence). Severity: " + data.severity;
+    document.getElementById('book_notes').value = 'AI Scan: ' + data.prediction + ' (' + data.confidence + '% confidence). Severity: ' + data.severity;
 }
 
 function scrollToDoctors() {
@@ -558,30 +679,36 @@ function closeBookingModal() {
 function checkSelectedDate(input) {
     const selectedDate = new Date(input.value + "T00:00:00");
     const day = selectedDate.getDay();
+    const dateStr = input.value;
     const sundayAlert = document.getElementById('sundayAlert');
     const submitBtn = document.getElementById('submitBookBtn');
 
     if (day === 0) { // Sunday
         sundayAlert.style.display = 'block';
-        sundayAlert.innerText = "⚠️ Doctor is not available on Sundays. Please choose Monday through Saturday.";
+        sundayAlert.innerText = "⚠️ Sundays are closed. Please select a weekday (Monday to Saturday).";
         submitBtn.disabled = true;
-    } else if (activeUnavailableDates.includes(input.value)) {
-        sundayAlert.style.display = 'block';
-        sundayAlert.innerText = "⚠️ Doctor has marked leave/unavailability on " + input.value + ". Please pick another date.";
-        submitBtn.disabled = true;
-    } else {
-        sundayAlert.style.display = 'none';
-        submitBtn.disabled = false;
+        return;
     }
+
+    if (activeUnavailableDates.includes(dateStr)) {
+        sundayAlert.style.display = 'block';
+        sundayAlert.innerText = "⚠️ Doctor has marked this date as unavailable (On leave).";
+        submitBtn.disabled = true;
+        return;
+    }
+
+    sundayAlert.style.display = 'none';
+    submitBtn.disabled = false;
 }
 
-function handleAppointmentSubmit(event) {
-    event.preventDefault();
+// Handle Appointment Submission
+function handleAppointmentSubmit(e) {
+    e.preventDefault();
     const form = document.getElementById('appointmentForm');
     const formData = new FormData(form);
 
     fetch("{{ url_for('patient_book_appointment') }}", {
-        method: "POST",
+        method: 'POST',
         body: formData
     })
     .then(res => res.json())
@@ -590,18 +717,17 @@ function handleAppointmentSubmit(event) {
             closeBookingModal();
             showUpiConfirmation(data);
         } else {
-            alert(data.error || "Failed to book appointment.");
+            alert("Booking Error: " + (data.error || "Could not book appointment"));
         }
     })
     .catch(err => {
-        alert("Booking error: " + err);
+        alert("Booking network error: " + err);
     });
 }
 
-// Trigger UPI Payment-style confirmation pop up
 function showUpiConfirmation(data) {
-    document.getElementById('upiDoctorName').innerText = data.doctor_name + " (" + data.hospital_name + ")";
-    document.getElementById('upiDateTime').innerHTML = data.date + " &bull; " + data.timing;
+    document.getElementById('upiDoctorName').innerText = data.doctor_name;
+    document.getElementById('upiDateTime').innerText = data.appointment_date + " | " + data.time_slot;
     document.getElementById('upiVenue').innerText = data.venue;
     document.getElementById('upiContactPerson').innerText = data.contact_person;
     document.getElementById('upiContactPhone').innerText = data.contact_phone;

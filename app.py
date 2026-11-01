@@ -407,11 +407,15 @@ def patient_diagnose():
         "filename": filename,
         "heatmap_url": f"/static/uploads/{diagnosis['heatmap_filename']}" if diagnosis["heatmap_filename"] else f"/static/uploads/{filename}",
         "prediction": diagnosis["prediction"],
+        "disease_code": diagnosis["disease_code"],
         "is_vitiligo": diagnosis["is_vitiligo"],
+        "is_urgent": diagnosis["is_urgent"],
         "confidence": diagnosis["confidence"],
         "severity": diagnosis["severity"],
         "details": diagnosis["details"],
-        "depigmentation_percentage": diagnosis["depigmentation_percentage"]
+        "recommendations": diagnosis["recommendations"],
+        "probabilities": diagnosis["probabilities"],
+        "depigmentation_percentage": diagnosis["depigmentation_percentage"],
     })
 
 @app.route("/patient/book-appointment", methods=["POST"])

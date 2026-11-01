@@ -4,22 +4,22 @@
 
 {% block content %}
 <div class="hero-section">
-    <span class="hero-tag">Convolutional Neural Network Powered Healthcare</span>
+    <span class="hero-tag">Convolutional Neural Network &bull; 6-Disease AI Model</span>
     <h2 class="hero-title">Early Dermatological Diagnosis <span>Using CNN</span></h2>
     <p class="hero-subtitle">
-        Derma AI empowers patients with instant deep-learning screening for skin conditions like Vitiligo, connects you directly with top dermatologists in Dharwad & nearby cities, and simplifies appointment booking.
+        Instant deep-learning screening for Vitiligo, Acne, Eczema, Psoriasis, and Skin Cancer. Seamlessly connect with verified clinical dermatologists and schedule in-person consultations.
     </p>
 
-    <!-- QUICK DEMO PRESETS BAR -->
-    <div style="background: #ffffff; border: 1px dashed #0284c7; max-width: 860px; margin: 0 auto 30px; padding: 14px 20px; border-radius: 12px; font-size: 13px; color: #0369a1; text-align: left; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+    <!-- QUICK DEMO PRESETS BAR (APPLE LIQUID GLASS) -->
+    <div class="demo-presets-bar">
         <div>
-            <strong>Quick Demo Accounts:</strong><br>
-            &bull; Patient: Username <code>patient_john</code> / Pass <code>patient123</code><br>
-            &bull; Doctor (Dharwad): Username <code>dr_sharma</code> / Pass <code>doctor123</code>
+            <strong style="color: #ffffff; font-size: 14px;">Quick Demo Credentials:</strong><br>
+            <span style="color: var(--text-muted);">&bull; Patient: Username <code class="code-pill">patient_john</code> / Pass <code class="code-pill">patient123</code></span><br>
+            <span style="color: var(--text-muted);">&bull; Doctor (Dharwad): Username <code class="code-pill">dr_sharma</code> / Pass <code class="code-pill">doctor123</code></span>
         </div>
-        <div style="display: flex; gap: 8px;">
-            <button onclick="fillLogin('patient', 'patient_john', 'patient123')" class="btn btn-outline btn-sm" style="background:#f0f9ff; color:#0369a1;">Use Patient</button>
-            <button onclick="fillLogin('doctor', 'dr_sharma', 'doctor123')" class="btn btn-outline btn-sm" style="background:#ecfdf5; color:#065f46;">Use Doctor</button>
+        <div style="display: flex; gap: 10px;">
+            <button onclick="fillLogin('patient', 'patient_john', 'patient123')" class="sample-badge">👤 Use Patient</button>
+            <button onclick="fillLogin('doctor', 'dr_sharma', 'doctor123')" class="sample-badge">🩺 Use Doctor</button>
         </div>
     </div>
 
@@ -31,7 +31,7 @@
             <div>
                 <div class="role-icon">👤</div>
                 <h3>Patient Portal</h3>
-                <p>Upload skin images for instant AI diagnosis of Vitiligo, explore certified dermatologists in Dharwad, and book appointments with real-time confirmations.</p>
+                <p>Upload dermoscopic skin photos for immediate multi-disease AI classification, review clinical heatmaps and risk profiles, and schedule verified specialist appointments.</p>
 
                 <form action="{{ url_for('login') }}" method="POST">
                     <input type="hidden" name="role" value="patient">
@@ -52,9 +52,9 @@
                 </form>
             </div>
 
-            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color); text-align: center; font-size: 13px;">
+            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: center; font-size: 13px; color: var(--text-muted);">
                 New patient? 
-                <a href="{{ url_for('register_patient') }}" style="color: var(--primary); font-weight: 700; text-decoration: none;">
+                <a href="{{ url_for('register_patient') }}" style="color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;">
                     Register as Patient
                 </a>
             </div>
@@ -65,7 +65,7 @@
             <div>
                 <div class="role-icon">🩺</div>
                 <h3>Doctor Portal</h3>
-                <p>AI-verified medical specialist console. Manage weekly clinic schedules, customize patient capacities, and review or accept appointment requests.</p>
+                <p>AI-verified clinical console for dermatologists. Configure weekday consulting slots, oversee appointment capacities, and review incoming patient diagnostic scans.</p>
 
                 <form action="{{ url_for('login') }}" method="POST">
                     <input type="hidden" name="role" value="doctor">
@@ -86,9 +86,9 @@
                 </form>
             </div>
 
-            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color); text-align: center; font-size: 13px;">
+            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: center; font-size: 13px; color: var(--text-muted);">
                 New practitioner? 
-                <a href="{{ url_for('register_doctor') }}" style="color: var(--success-dark); font-weight: 700; text-decoration: none;">
+                <a href="{{ url_for('register_doctor') }}" style="color: #6ee7b7; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;">
                     Register as Doctor (with AI Verification)
                 </a>
             </div>

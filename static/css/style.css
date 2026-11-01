@@ -1,49 +1,173 @@
+/* ==========================================================================
+   DERMA AI — ULTRA-PREMIUM APPLE BLACK LIQUID GLASS DESIGN SYSTEM
+   99% Similarity to Apple Pro Dark UI / VisionOS / iOS 18 Liquid Glass
+   Pure OLED Black Canvas, Specular Reflections & Shiny Crystalline Materials
+   ========================================================================== */
+
 :root {
-    --primary: #0e7490;
-    --primary-dark: #155e75;
-    --primary-light: #06b6d4;
-    --secondary: #0f172a;
-    --accent: #14b8a6;
-    --success: #10b981;
-    --success-dark: #059669;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --bg-light: #f8fafc;
-    --card-bg: #ffffff;
-    --text-main: #1e293b;
-    --text-muted: #64748b;
-    --border-color: #e2e8f0;
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    /* ---------------- TRUE BLACK OLED PALETTE ---------------- */
+    --bg-base: #000000;
+    --bg-surface: #060608;
+    --bg-surface-elevated: #0c0c10;
+    --bg-surface-glass: rgba(10, 10, 14, 0.72);
+    --bg-surface-glass-heavy: rgba(8, 8, 12, 0.88);
+    
+    /* ---------------- APPLE LIQUID GLASS PANELS ---------------- */
+    --glass-bg: rgba(12, 12, 16, 0.72);
+    --glass-bg-subtle: rgba(8, 8, 12, 0.58);
+    --glass-bg-elevated: rgba(18, 18, 24, 0.80);
+    --glass-bg-hover: rgba(26, 26, 34, 0.88);
+    
+    /* ---------------- SPECULAR BORDERS & HAIRLINE HIGHLIGHTS ---------------- */
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --glass-border-subtle: rgba(255, 255, 255, 0.09);
+    --glass-border-hover: rgba(255, 255, 255, 0.38);
+    --glass-border-shiny: rgba(255, 255, 255, 0.65);
+    
+    /* Inner Specular Light Hits (Refraction & Bevel Edge) */
+    --glass-inner-reflection: inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.35), inset 0 0 20px rgba(255, 255, 255, 0.02);
+    --glass-inner-reflection-subtle: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    --glass-inner-bevel: inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.65), inset 0 -1.5px 1px 0 rgba(0, 0, 0, 0.7);
+
+    /* ---------------- LUXURY SHADOWS & SPECULAR BLOOMS ---------------- */
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.7), 0 1px 3px rgba(0, 0, 0, 0.9);
+    --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.85), 0 2px 8px rgba(0, 0, 0, 0.75);
+    --shadow-lg: 0 24px 56px -12px rgba(0, 0, 0, 0.95), 0 4px 16px rgba(0, 0, 0, 0.8);
+    --shadow-xl: 0 36px 80px -16px rgba(0, 0, 0, 0.98), 0 8px 30px rgba(0, 0, 0, 0.9);
+    --liquid-glow: 0 0 25px rgba(255, 255, 255, 0.14);
+    --liquid-glow-intense: 0 0 35px rgba(255, 255, 255, 0.3);
+
+    /* ---------------- APPLE TYPOGRAPHY ---------------- */
+    --text-main: #f5f5f7;
+    --text-white: #ffffff;
+    --text-muted: #86868b;
+    --text-dim: #515154;
+
+    /* ---------------- METALLIC SILVER & TITANIUM ACCENTS ---------------- */
+    --silver-primary: #f5f5f7;
+    --silver-hover: #ffffff;
+    --primary: #e5e5ea;
+    --primary-dark: #a1a1a6;
+    --primary-light: #ffffff;
+    --border-color: rgba(255, 255, 255, 0.15);
+    
+    /* ---------------- APPLE SYSTEM COLOR ACCENTS (LIQUID GEMS) ---------------- */
+    --apple-green: #30d158;
+    --apple-green-glow: rgba(48, 209, 88, 0.35);
+    --apple-blue: #0a84ff;
+    --apple-cyan: #64d2ff;
+    --apple-orange: #ff9f0a;
+    --apple-purple: #bf5af2;
+    --apple-red: #ff453a;
+    --apple-yellow: #ffd60a;
+
+    --success: #30d158;
+    --success-dark: #248a3d;
+    --danger: #ff453a;
+    --warning: #ffd60a;
 }
 
+/* ----------------- BASE & RESET ----------------- */
 * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
 
+html {
+    color-scheme: dark;
+    background-color: #000000;
+}
+
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    background: #f1f5f9;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", system-ui, sans-serif;
+    background: #000000;
+    background-image: 
+        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(130, 140, 175, 0.16) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 40% at 85% 100%, rgba(80, 95, 140, 0.10) 0%, transparent 55%),
+        radial-gradient(circle at 15% 45%, rgba(255, 255, 255, 0.025) 0%, transparent 40%),
+        linear-gradient(180deg, #020204 0%, #000000 100%);
+    background-attachment: fixed;
     color: var(--text-main);
     line-height: 1.5;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
 }
 
-/* ----------------- NAVBAR ----------------- */
+/* Apple Ambient Specular Lighting Mesh (Soft Depth Behind Glass) */
+.liquid-ambient-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+    background: 
+        radial-gradient(700px circle at 20% 15%, rgba(255, 255, 255, 0.035), transparent 75%),
+        radial-gradient(900px circle at 80% 50%, rgba(120, 150, 255, 0.025), transparent 75%),
+        radial-gradient(600px circle at 50% 85%, rgba(255, 255, 255, 0.02), transparent 75%);
+}
+
+/* ----------------- APPLE LIQUID GLASS PANELS (OBSIDIAN TRANSLUCENT) ----------------- */
+.glass-panel,
+.role-card,
+.scanner-container,
+.doctor-finder,
+.patient-header,
+.doctor-header,
+.result-card,
+.doctor-card-item,
+.auth-form-card,
+.history-section {
+    background: var(--glass-bg);
+    backdrop-filter: blur(40px) saturate(210%);
+    -webkit-backdrop-filter: blur(40px) saturate(210%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 
+        var(--shadow-lg), 
+        inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.32),
+        inset 0 0 25px 0 rgba(255, 255, 255, 0.02);
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+/* Signature Apple Hairline Top Specular Light Beam */
+.glass-panel::before,
+.role-card::before,
+.scanner-container::before,
+.doctor-finder::before,
+.patient-header::before,
+.doctor-header::before,
+.doctor-card-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 8%;
+    right: 8%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* ----------------- TOP NAVBAR (APPLE FROSTED BAR) ----------------- */
 .navbar {
-    background: #ffffff;
-    border-bottom: 1px solid var(--border-color);
-    padding: 14px 28px;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(36px) saturate(210%);
+    -webkit-backdrop-filter: blur(36px) saturate(210%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    padding: 14px 34px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: var(--shadow-sm);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -52,264 +176,719 @@ body {
 .brand-container {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     text-decoration: none;
+    transition: opacity 0.2s ease;
+}
+
+.brand-container:hover {
+    opacity: 0.92;
 }
 
 .brand-icon {
-    width: 42px;
-    height: 42px;
-    background: linear-gradient(135deg, var(--primary), var(--primary-light));
-    color: white;
-    border-radius: 10px;
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.05) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    box-shadow: 
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.7), 
+        inset 0 -1px 1px rgba(0, 0, 0, 0.5),
+        0 6px 18px rgba(0, 0, 0, 0.7);
+    color: #ffffff;
+    border-radius: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 24px;
-    box-shadow: 0 4px 10px rgba(14, 116, 144, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.brand-icon::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 4px;
+    right: 4px;
+    height: 45%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.0) 100%);
+    border-radius: 10px 10px 50% 50%;
+    pointer-events: none;
 }
 
 .brand-text h1 {
     font-size: 20px;
     font-weight: 800;
-    color: var(--primary-dark);
-    letter-spacing: -0.5px;
+    color: #ffffff;
+    letter-spacing: -0.3px;
     line-height: 1.1;
 }
 
 .brand-text span {
-    font-size: 11px;
+    font-size: 11.5px;
     color: var(--text-muted);
     display: block;
-    font-weight: 600;
+    font-weight: 500;
+    letter-spacing: 0.2px;
 }
 
 .nav-actions {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
 }
 
 .user-badge {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: #e0f2fe;
-    color: #0369a1;
-    padding: 6px 14px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 4px 12px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: #ffffff;
+    padding: 7px 16px;
     border-radius: 9999px;
     font-size: 13px;
     font-weight: 600;
 }
 
 .user-badge.doctor {
-    background: #ecfdf5;
-    color: #065f46;
+    background: linear-gradient(180deg, rgba(48, 209, 88, 0.22) 0%, rgba(48, 209, 88, 0.06) 100%);
+    color: #7df59b;
+    border-color: rgba(48, 209, 88, 0.4);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 0 16px rgba(48, 209, 88, 0.15);
 }
+
+/* ==========================================================================
+   BUTTONS: SHINY APPLE LIQUID GLASS (ULTRA-LUXURY)
+   99% Similarity to Apple iOS 18 / VisionOS Liquid Glass Controls
+   ========================================================================== */
 
 .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 9px 18px;
+    padding: 11px 22px;
     font-size: 14px;
     font-weight: 600;
-    border-radius: 8px;
-    border: none;
+    letter-spacing: -0.15px;
+    border-radius: 14px;
+    border: 1px solid transparent;
     cursor: pointer;
     text-decoration: none;
-    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
+                box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), 
+                border-color 0.25s ease, 
+                background 0.25s ease,
+                color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
 }
 
+/* Upper Specular Meniscus Arc (Creates curved wet glass refraction) */
+.btn::before {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 8px;
+    right: 8px;
+    height: 44%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.02) 100%);
+    border-radius: 12px 12px 60% 60% / 12px 12px 30% 30%;
+    pointer-events: none;
+    opacity: 0.85;
+    transition: opacity 0.3s ease;
+}
+
+/* Diamond Shimmer Glint (Sweeps across button on hover) */
+.btn::after {
+    content: "";
+    position: absolute;
+    top: -60%;
+    left: -90%;
+    width: 50%;
+    height: 220%;
+    background: linear-gradient(
+        90deg, 
+        transparent 0%, 
+        rgba(255, 255, 255, 0.0) 20%, 
+        rgba(255, 255, 255, 0.6) 50%, 
+        rgba(255, 255, 255, 0.0) 80%, 
+        transparent 100%
+    );
+    transform: rotate(25deg);
+    pointer-events: none;
+    transition: left 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0;
+}
+
+.btn:hover::after {
+    left: 140%;
+    opacity: 1;
+}
+
+.btn:active {
+    transform: scale(0.97) !important;
+}
+
+/* 1. PRIMARY BUTTON (APPLE OBSIDIAN / TITANIUM LIQUID GLASS) */
 .btn-primary {
-    background: var(--primary);
-    color: white;
+    background: 
+        linear-gradient(180deg, 
+            rgba(255, 255, 255, 0.32) 0%, 
+            rgba(255, 255, 255, 0.12) 40%, 
+            rgba(255, 255, 255, 0.03) 42%, 
+            rgba(255, 255, 255, 0.08) 75%, 
+            rgba(255, 255, 255, 0.18) 100%
+        ),
+        rgba(18, 18, 24, 0.85);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    box-shadow: 
+        inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -1.5px 1px 0 rgba(0, 0, 0, 0.7),
+        0 8px 24px -4px rgba(0, 0, 0, 0.8),
+        0 0 18px rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(20px) saturate(200%);
+    -webkit-backdrop-filter: blur(20px) saturate(200%);
 }
 
 .btn-primary:hover {
-    background: var(--primary-dark);
-    transform: translateY(-1px);
+    background: 
+        linear-gradient(180deg, 
+            rgba(255, 255, 255, 0.42) 0%, 
+            rgba(255, 255, 255, 0.18) 40%, 
+            rgba(255, 255, 255, 0.06) 42%, 
+            rgba(255, 255, 255, 0.14) 75%, 
+            rgba(255, 255, 255, 0.28) 100%
+        ),
+        rgba(26, 26, 36, 0.95);
+    border-color: rgba(255, 255, 255, 0.55);
+    transform: translateY(-2px);
+    box-shadow: 
+        inset 0 2px 1.5px 0 rgba(255, 255, 255, 1.0),
+        inset 0 -1.5px 1px 0 rgba(0, 0, 0, 0.5),
+        0 12px 30px -4px rgba(0, 0, 0, 0.9),
+        0 0 25px rgba(255, 255, 255, 0.25);
+    color: #ffffff;
 }
 
+/* 2. OUTLINE / FROSTED CRYSTAL BUTTON */
 .btn-outline {
-    background: transparent;
-    border: 1px solid var(--border-color);
-    color: var(--text-main);
+    background: 
+        linear-gradient(180deg, 
+            rgba(255, 255, 255, 0.16) 0%, 
+            rgba(255, 255, 255, 0.04) 45%, 
+            rgba(255, 255, 255, 0.01) 48%, 
+            rgba(255, 255, 255, 0.08) 100%
+        ),
+        rgba(10, 10, 14, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #f5f5f7;
+    box-shadow: 
+        inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -1px 1px 0 rgba(0, 0, 0, 0.5),
+        0 6px 18px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(18px) saturate(190%);
+    -webkit-backdrop-filter: blur(18px) saturate(190%);
 }
 
 .btn-outline:hover {
-    background: #f8fafc;
-    border-color: #cbd5e1;
+    background: 
+        linear-gradient(180deg, 
+            rgba(255, 255, 255, 0.28) 0%, 
+            rgba(255, 255, 255, 0.10) 45%, 
+            rgba(255, 255, 255, 0.04) 48%, 
+            rgba(255, 255, 255, 0.16) 100%
+        ),
+        rgba(18, 18, 24, 0.75);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 
+        inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.85),
+        0 10px 24px rgba(0, 0, 0, 0.75),
+        0 0 20px rgba(255, 255, 255, 0.15);
 }
 
+/* 3. SUCCESS / EMERALD LIQUID GEM BUTTON */
 .btn-success {
-    background: var(--success);
-    color: white;
+    background: 
+        linear-gradient(180deg, 
+            rgba(48, 209, 88, 0.45) 0%, 
+            rgba(48, 209, 88, 0.20) 40%, 
+            rgba(36, 138, 61, 0.15) 42%, 
+            rgba(36, 138, 61, 0.25) 75%, 
+            rgba(48, 209, 88, 0.35) 100%
+        ),
+        rgba(6, 26, 12, 0.85);
+    border: 1px solid rgba(48, 209, 88, 0.55);
+    color: #ffffff;
+    box-shadow: 
+        inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.85),
+        inset 0 -1.5px 1px 0 rgba(0, 0, 0, 0.6),
+        0 8px 24px -2px rgba(0, 0, 0, 0.8),
+        0 0 22px rgba(48, 209, 88, 0.35);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
 }
 
 .btn-success:hover {
-    background: var(--success-dark);
+    background: 
+        linear-gradient(180deg, 
+            rgba(48, 209, 88, 0.58) 0%, 
+            rgba(48, 209, 88, 0.28) 40%, 
+            rgba(36, 138, 61, 0.22) 42%, 
+            rgba(36, 138, 61, 0.35) 75%, 
+            rgba(48, 209, 88, 0.48) 100%
+        ),
+        rgba(8, 36, 16, 0.95);
+    border-color: rgba(48, 209, 88, 0.8);
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 
+        inset 0 2px 1.5px 0 rgba(255, 255, 255, 1.0),
+        0 12px 30px rgba(0, 0, 0, 0.85),
+        0 0 35px rgba(48, 209, 88, 0.5);
 }
 
+/* 4. COMPACT BUTTON */
 .btn-sm {
-    padding: 6px 12px;
+    padding: 8px 16px;
+    font-size: 13px;
+    border-radius: 10px;
+}
+
+.btn-sm::before {
+    height: 42%;
+    left: 6px;
+    right: 6px;
+}
+
+/* ==========================================================================
+   OPTION BUTTONS: APPLE LIQUID GLASS PILLS (BENCHMARK SAMPLES & PRESETS)
+   Specifically designed to be ultra-shiny, liquid, expensive and glassy!
+   ========================================================================== */
+
+.quick-samples {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 14px;
+    background: rgba(8, 8, 12, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9999px;
+    backdrop-filter: blur(24px) saturate(200%);
+    -webkit-backdrop-filter: blur(24px) saturate(200%);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15), var(--shadow-sm);
+}
+
+@media (max-width: 640px) {
+    .quick-samples {
+        border-radius: 20px;
+    }
+}
+
+.sample-badge {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: 
+        linear-gradient(180deg, 
+            rgba(255, 255, 255, 0.26) 0%, 
+            rgba(255, 255, 255, 0.08) 42%, 
+            rgba(255, 255, 255, 0.01) 45%, 
+            rgba(255, 255, 255, 0.06) 75%, 
+            rgba(255, 255, 255, 0.16) 100%
+        ),
+        rgba(14, 14, 18, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #f5f5f7;
+    padding: 8px 18px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: -0.1px;
+    user-select: none;
+    backdrop-filter: blur(20px) saturate(200%);
+    -webkit-backdrop-filter: blur(20px) saturate(200%);
+    box-shadow: 
+        inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.75),
+        inset 0 -1.5px 1px 0 rgba(0, 0, 0, 0.6),
+        0 4px 14px rgba(0, 0, 0, 0.55),
+        0 0 10px rgba(255, 255, 255, 0.05);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.25s ease,
+                background 0.25s ease,
+                color 0.2s ease;
+}
+
+/* Wet Curved Meniscus Arc on Liquid Glass Pill */
+.sample-badge::before {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 8px;
+    right: 8px;
+    height: 45%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.05) 100%);
+    border-radius: 9999px 9999px 60% 60% / 9999px 9999px 30% 30%;
+    pointer-events: none;
+    opacity: 0.85;
+    transition: opacity 0.25s ease;
+}
+
+/* Diamond Light Sheen Sweep on Option Button */
+.sample-badge::after {
+    content: "";
+    position: absolute;
+    top: -60%;
+    left: -100%;
+    width: 60%;
+    height: 220%;
+    background: linear-gradient(
+        90deg, 
+        transparent 0%, 
+        rgba(255, 255, 255, 0.0) 20%, 
+        rgba(255, 255, 255, 0.7) 50%, 
+        rgba(255, 255, 255, 0.0) 80%, 
+        transparent 100%
+    );
+    transform: rotate(25deg);
+    pointer-events: none;
+    transition: left 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 0;
+}
+
+.sample-badge:hover::after {
+    left: 140%;
+    opacity: 1;
+}
+
+.sample-badge:hover {
+    background: 
+        linear-gradient(180deg, 
+            rgba(255, 255, 255, 0.38) 0%, 
+            rgba(255, 255, 255, 0.14) 42%, 
+            rgba(255, 255, 255, 0.03) 45%, 
+            rgba(255, 255, 255, 0.12) 75%, 
+            rgba(255, 255, 255, 0.24) 100%
+        ),
+        rgba(22, 22, 30, 0.8);
+    border-color: rgba(255, 255, 255, 0.58);
+    color: #ffffff;
+    transform: translateY(-2px) scale(1.025);
+    box-shadow: 
+        inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1.5px 1px 0 rgba(0, 0, 0, 0.4),
+        0 8px 24px rgba(0, 0, 0, 0.75),
+        0 0 22px rgba(255, 255, 255, 0.25);
+}
+
+.sample-badge:active {
+    transform: scale(0.96) !important;
+}
+
+/* ACTIVE / SELECTED OPTION STATE (ILLUMINATED CRYSTAL PILL) */
+.sample-badge.active {
+    background: 
+        linear-gradient(180deg, 
+            rgba(255, 255, 255, 0.5) 0%, 
+            rgba(255, 255, 255, 0.22) 42%, 
+            rgba(255, 255, 255, 0.08) 45%, 
+            rgba(255, 255, 255, 0.20) 75%, 
+            rgba(255, 255, 255, 0.35) 100%
+        ),
+        rgba(30, 30, 42, 0.9);
+    border-color: rgba(255, 255, 255, 0.85);
+    color: #ffffff;
+    transform: translateY(-1px) scale(1.03);
+    box-shadow: 
+        inset 0 2px 2px 0 rgba(255, 255, 255, 1.0),
+        inset 0 -1.5px 1px 0 rgba(0, 0, 0, 0.3),
+        0 8px 26px rgba(0, 0, 0, 0.8),
+        0 0 30px rgba(255, 255, 255, 0.45);
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+}
+
+/* Individual Disease Liquid Crystal Tints on Option Badges */
+.sample-badge[data-disease="normal"]:hover,
+.sample-badge[data-disease="normal"].active {
+    border-color: rgba(48, 209, 88, 0.75);
+    box-shadow: inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.95), 0 0 24px rgba(48, 209, 88, 0.45);
+}
+
+.sample-badge[data-disease="vitiligo"]:hover,
+.sample-badge[data-disease="vitiligo"].active {
+    border-color: rgba(100, 210, 255, 0.75);
+    box-shadow: inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.95), 0 0 24px rgba(100, 210, 255, 0.45);
+}
+
+.sample-badge[data-disease="acne"]:hover,
+.sample-badge[data-disease="acne"].active {
+    border-color: rgba(255, 69, 58, 0.75);
+    box-shadow: inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.95), 0 0 24px rgba(255, 69, 58, 0.45);
+}
+
+.sample-badge[data-disease="eczema"]:hover,
+.sample-badge[data-disease="eczema"].active {
+    border-color: rgba(255, 159, 10, 0.75);
+    box-shadow: inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.95), 0 0 24px rgba(255, 159, 10, 0.45);
+}
+
+.sample-badge[data-disease="psoriasis"]:hover,
+.sample-badge[data-disease="psoriasis"].active {
+    border-color: rgba(191, 90, 242, 0.75);
+    box-shadow: inset 0 2px 1.5px 0 rgba(255, 255, 255, 0.95), 0 0 24px rgba(191, 90, 242, 0.45);
+}
+
+.sample-badge[data-disease="skin_cancer"]:hover,
+.sample-badge[data-disease="skin_cancer"].active {
+    border-color: rgba(255, 69, 58, 0.9);
+    box-shadow: inset 0 2px 1.5px 0 rgba(255, 255, 255, 1.0), 0 0 28px rgba(255, 69, 58, 0.55);
+}
+
+/* ----------------- DEMO PRESETS BAR (SHINY LIQUID GLASS) ----------------- */
+.demo-presets-bar {
+    background: 
+        linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 100%),
+        rgba(10, 10, 14, 0.75);
+    backdrop-filter: blur(32px) saturate(210%);
+    -webkit-backdrop-filter: blur(32px) saturate(210%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    max-width: 860px;
+    margin: 0 auto 36px;
+    padding: 16px 24px;
+    border-radius: 20px;
+    font-size: 13.5px;
+    color: var(--text-main);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    box-shadow: var(--shadow-md), inset 0 1.5px 1px rgba(255, 255, 255, 0.35);
+    position: relative;
+    overflow: hidden;
+}
+
+.demo-presets-bar::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+}
+
+.code-pill {
+    color: #ffffff;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.05) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 12px;
 }
 
-/* ----------------- FLASH ALERTS ----------------- */
+/* ----------------- FLASH NOTIFICATIONS (APPLE TOASTS) ----------------- */
 .alert-container {
     max-width: 1200px;
     margin: 16px auto 0;
     padding: 0 20px;
     width: 100%;
+    position: relative;
+    z-index: 10;
 }
 
 .alert {
-    padding: 12px 18px;
-    border-radius: 8px;
+    padding: 14px 20px;
+    border-radius: 16px;
     font-size: 14px;
     font-weight: 500;
     margin-bottom: 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    box-shadow: var(--shadow-md), inset 0 1px 1px rgba(255, 255, 255, 0.25);
 }
 
-.alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-.alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
-.alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
-.alert-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+.alert-success {
+    background: rgba(14, 38, 20, 0.75);
+    color: #86efac;
+    border: 1px solid rgba(48, 209, 88, 0.35);
+}
+
+.alert-danger {
+    background: rgba(45, 12, 14, 0.75);
+    color: #fca5a5;
+    border: 1px solid rgba(255, 69, 58, 0.35);
+}
+
+.alert-warning {
+    background: rgba(45, 32, 8, 0.75);
+    color: #fde68a;
+    border: 1px solid rgba(255, 214, 10, 0.35);
+}
+
+.alert-info {
+    background: rgba(12, 28, 48, 0.75);
+    color: #bae6fd;
+    border: 1px solid rgba(100, 210, 255, 0.35);
+}
 
 /* ----------------- MAIN LAYOUT ----------------- */
 .main-wrapper {
     flex: 1;
-    max-width: 1240px;
-    margin: 24px auto;
-    padding: 0 20px;
+    max-width: 1260px;
+    margin: 32px auto;
+    padding: 0 24px;
     width: 100%;
+    position: relative;
+    z-index: 1;
 }
 
-/* ----------------- LANDING PAGE ----------------- */
+/* ----------------- LANDING PAGE (HERO & CARDS) ----------------- */
 .hero-section {
     text-align: center;
-    padding: 40px 20px 30px;
+    padding: 48px 20px 40px;
 }
 
 .hero-tag {
-    display: inline-block;
-    background: #e0f2fe;
-    color: var(--primary-dark);
-    padding: 6px 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.5), 0 6px 18px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    color: #ffffff;
+    padding: 7px 20px;
     border-radius: 9999px;
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.8px;
     text-transform: uppercase;
-    margin-bottom: 16px;
+    margin-bottom: 24px;
 }
 
 .hero-title {
-    font-size: 38px;
+    font-size: clamp(34px, 5vw, 52px);
     font-weight: 800;
-    color: #0f172a;
-    line-height: 1.2;
-    margin-bottom: 14px;
+    color: #ffffff;
+    line-height: 1.15;
+    margin-bottom: 18px;
+    letter-spacing: -1px;
 }
 
 .hero-title span {
-    color: var(--primary);
+    background: linear-gradient(135deg, #ffffff 40%, #9ca3af 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 35px rgba(255, 255, 255, 0.15);
 }
 
 .hero-subtitle {
     font-size: 16px;
     color: var(--text-muted);
-    max-width: 700px;
-    margin: 0 auto 36px;
+    max-width: 740px;
+    margin: 0 auto 38px;
+    line-height: 1.65;
+    letter-spacing: -0.1px;
 }
 
 .role-cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 28px;
-    max-width: 860px;
+    gap: 32px;
+    max-width: 900px;
     margin: 0 auto;
 }
 
 .role-card {
-    background: white;
-    border-radius: 18px;
-    padding: 32px;
-    box-shadow: var(--shadow-md);
-    border: 1px solid var(--border-color);
+    padding: 38px;
     text-align: left;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: transform 0.2s, box-shadow 0.2s;
-    position: relative;
-    overflow: hidden;
-}
-
-.role-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 5px;
-    background: linear-gradient(90deg, var(--primary), var(--primary-light));
-}
-
-.role-card.doctor-card::before {
-    background: linear-gradient(90deg, var(--accent), var(--success));
+    border-radius: 26px;
 }
 
 .role-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-xl);
+    transform: translateY(-5px);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.95), var(--glass-inner-reflection), 0 0 30px rgba(255, 255, 255, 0.08);
+    border-color: var(--glass-border-hover);
 }
 
 .role-icon {
-    width: 60px;
-    height: 60px;
-    border-radius: 14px;
-    background: #f0fdfa;
-    color: var(--primary);
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.7),
+        0 8px 24px rgba(0, 0, 0, 0.7);
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 32px;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
 }
 
-.doctor-card .role-icon {
-    background: #ecfdf5;
-    color: var(--success);
+.role-icon::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 4px;
+    right: 4px;
+    height: 45%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.0) 100%);
+    border-radius: 14px 14px 50% 50%;
+    pointer-events: none;
 }
 
 .role-card h3 {
-    font-size: 22px;
-    font-weight: 700;
-    margin-bottom: 8px;
+    font-size: 23px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 10px;
+    letter-spacing: -0.3px;
 }
 
 .role-card p {
     color: var(--text-muted);
     font-size: 14px;
-    margin-bottom: 24px;
+    line-height: 1.6;
+    margin-bottom: 26px;
     flex-grow: 1;
 }
 
-.auth-form-card {
-    background: white;
-    padding: 24px;
-    border-radius: 12px;
-    border: 1px solid var(--border-color);
-}
-
+/* ----------------- FORMS & CONTROLS (APPLE GLASS) ----------------- */
 .form-group {
-    margin-bottom: 16px;
+    margin-bottom: 20px;
     text-align: left;
 }
 
@@ -317,88 +896,133 @@ body {
     display: block;
     font-size: 13px;
     font-weight: 600;
-    color: #334155;
-    margin-bottom: 6px;
+    color: #e5e5ea;
+    margin-bottom: 8px;
+    letter-spacing: -0.1px;
 }
 
 .form-control {
     width: 100%;
-    padding: 10px 14px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
+    padding: 12px 16px;
+    background: rgba(8, 8, 12, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
     font-size: 14px;
-    color: var(--text-main);
-    transition: border-color 0.2s;
+    color: #ffffff;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+    font-family: inherit;
 }
 
 .form-control:focus {
     outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.15);
+    border-color: rgba(255, 255, 255, 0.6);
+    background: rgba(14, 14, 20, 0.95);
+    box-shadow: 
+        0 0 0 3px rgba(255, 255, 255, 0.16), 
+        inset 0 2px 4px rgba(0, 0, 0, 0.4),
+        0 0 15px rgba(255, 255, 255, 0.1);
 }
 
-/* ----------------- PATIENT DASHBOARD ----------------- */
-.patient-header {
-    background: white;
-    border-radius: 16px;
-    padding: 24px 30px;
-    box-shadow: var(--shadow-sm);
-    border: 1px solid var(--border-color);
-    margin-bottom: 24px;
+.form-control::placeholder {
+    color: #636366;
+}
+
+select.form-control {
+    background-color: #07070a;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+}
+
+select.form-control option {
+    background-color: #0c0c10;
+    color: #f5f5f7;
+    padding: 8px;
+}
+
+/* ----------------- PATIENT & DOCTOR HEADERS ----------------- */
+.patient-header,
+.doctor-header {
+    padding: 28px 36px;
+    margin-bottom: 28px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: 20px;
+    border-radius: 24px;
 }
 
-.patient-info h2 {
-    font-size: 24px;
+.patient-info h2,
+.doctor-header h2 {
+    font-size: 26px;
     font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.5px;
 }
 
 .patient-meta {
     display: flex;
-    gap: 16px;
-    font-size: 14px;
+    gap: 20px;
+    font-size: 13.5px;
     color: var(--text-muted);
-    margin-top: 4px;
+    margin-top: 8px;
+    flex-wrap: wrap;
 }
 
 .patient-meta strong {
-    color: var(--text-main);
+    color: #ffffff;
 }
 
-/* CNN SCANNER SECTION */
+.verified-doctor-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(180deg, rgba(48, 209, 88, 0.24) 0%, rgba(48, 209, 88, 0.08) 100%);
+    color: #7df59b;
+    border: 1px solid rgba(48, 209, 88, 0.45);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 0 16px rgba(48, 209, 88, 0.2);
+    padding: 5px 14px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* ----------------- CNN SCANNER SECTION ----------------- */
 .scanner-container {
-    background: white;
-    border-radius: 18px;
-    padding: 30px;
-    box-shadow: var(--shadow-md);
-    border: 1px solid var(--border-color);
-    margin-bottom: 30px;
+    padding: 34px;
+    margin-bottom: 32px;
+    border-radius: 26px;
 }
 
 .section-title {
-    font-size: 20px;
-    font-weight: 700;
-    color: #0f172a;
+    font-size: 21px;
+    font-weight: 800;
+    color: #ffffff;
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 6px;
+    gap: 12px;
+    margin-bottom: 8px;
+    letter-spacing: -0.3px;
 }
 
 .section-desc {
     color: var(--text-muted);
-    font-size: 14px;
-    margin-bottom: 20px;
+    font-size: 14.5px;
+    margin-bottom: 24px;
+    line-height: 1.6;
 }
 
 .scanner-grid {
     display: grid;
     grid-template-columns: 1fr 1.2fr;
-    gap: 28px;
+    gap: 30px;
 }
 
 @media (max-width: 868px) {
@@ -408,71 +1032,51 @@ body {
 }
 
 .drop-zone {
-    border: 2px dashed #94a3b8;
-    border-radius: 14px;
-    padding: 28px 20px;
+    border: 2px dashed rgba(255, 255, 255, 0.22);
+    border-radius: 20px;
+    padding: 34px 22px;
     text-align: center;
-    background: #f8fafc;
+    background: rgba(6, 6, 10, 0.7);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
-    min-height: 240px;
+    min-height: 250px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
 }
 
 .drop-zone:hover {
-    border-color: var(--primary);
-    background: #f0f9ff;
+    border-color: rgba(255, 255, 255, 0.55);
+    background: rgba(12, 12, 18, 0.85);
+    box-shadow: 
+        inset 0 2px 10px rgba(0, 0, 0, 0.8),
+        0 0 30px rgba(255, 255, 255, 0.12);
 }
 
 .drop-icon {
-    font-size: 44px;
-    color: var(--primary);
-    margin-bottom: 12px;
+    font-size: 48px;
+    margin-bottom: 14px;
+    opacity: 0.95;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
 }
 
-.quick-samples {
-    margin-top: 14px;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-}
-
-.sample-badge {
-    background: #e2e8f0;
-    color: #334155;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    border: 1px solid #cbd5e1;
-    transition: all 0.2s;
-}
-
-.sample-badge:hover {
-    background: #0e7490;
-    color: white;
-    border-color: #0e7490;
-}
-
-/* SCAN ANIMATION */
+/* Scan Animation & Preview */
 .scan-preview-box {
     position: relative;
-    border-radius: 12px;
+    border-radius: 14px;
     overflow: hidden;
-    max-height: 240px;
+    max-height: 250px;
     display: none;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: var(--shadow-md);
 }
 
 .scan-preview-img {
     width: 100%;
-    height: 240px;
+    height: 250px;
     object-fit: cover;
     display: block;
 }
@@ -483,183 +1087,292 @@ body {
     left: 0;
     right: 0;
     height: 3px;
-    background: #06b6d4;
-    box-shadow: 0 0 14px #06b6d4, 0 0 24px #22d3ee;
+    background: linear-gradient(90deg, transparent, #ffffff, #64d2ff, #ffffff, transparent);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 1.0), 0 0 40px rgba(100, 210, 255, 0.6);
     animation: scanMove 2s infinite ease-in-out;
     display: none;
 }
 
 @keyframes scanMove {
-    0% { top: 0%; }
-    50% { top: 96%; }
-    100% { top: 0%; }
+    0% { top: 0%; opacity: 1; }
+    50% { top: 96%; opacity: 0.9; }
+    100% { top: 0%; opacity: 1; }
 }
 
-/* RESULTS CARD */
+/* Result Card */
 .result-card {
-    background: #f8fafc;
-    border-radius: 14px;
-    padding: 24px;
-    border: 1px solid var(--border-color);
+    background: rgba(8, 8, 12, 0.75);
+    border-radius: 20px;
+    padding: 28px;
     display: flex;
     flex-direction: column;
     justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.3), var(--shadow-md);
 }
 
 .result-badge {
-    display: inline-block;
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 12px;
+    font-size: 15px;
     font-weight: 700;
-    margin-bottom: 12px;
-}
-
-.badge-vitiligo {
-    background: #fee2e2;
-    color: #b91c1c;
-    border: 1px solid #fca5a5;
+    margin-bottom: 14px;
+    letter-spacing: -0.1px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), var(--shadow-sm);
 }
 
 .badge-normal {
-    background: #dcfce7;
-    color: #15803d;
-    border: 1px solid #86efac;
+    background: linear-gradient(180deg, rgba(48, 209, 88, 0.28) 0%, rgba(48, 209, 88, 0.1) 100%);
+    color: #7df59b;
+    border: 1px solid rgba(48, 209, 88, 0.5);
+    box-shadow: 0 0 20px rgba(48, 209, 88, 0.25);
+}
+
+.badge-vitiligo {
+    background: linear-gradient(180deg, rgba(100, 210, 255, 0.28) 0%, rgba(100, 210, 255, 0.1) 100%);
+    color: #bae6fd;
+    border: 1px solid rgba(100, 210, 255, 0.5);
+    box-shadow: 0 0 20px rgba(100, 210, 255, 0.25);
+}
+
+.badge-acne {
+    background: linear-gradient(180deg, rgba(255, 69, 58, 0.28) 0%, rgba(255, 69, 58, 0.1) 100%);
+    color: #fda4af;
+    border: 1px solid rgba(255, 69, 58, 0.5);
+    box-shadow: 0 0 20px rgba(255, 69, 58, 0.25);
+}
+
+.badge-eczema {
+    background: linear-gradient(180deg, rgba(255, 159, 10, 0.28) 0%, rgba(255, 159, 10, 0.1) 100%);
+    color: #fdba74;
+    border: 1px solid rgba(255, 159, 10, 0.5);
+    box-shadow: 0 0 20px rgba(255, 159, 10, 0.25);
+}
+
+.badge-psoriasis {
+    background: linear-gradient(180deg, rgba(191, 90, 242, 0.28) 0%, rgba(191, 90, 242, 0.1) 100%);
+    color: #e9d5ff;
+    border: 1px solid rgba(191, 90, 242, 0.5);
+    box-shadow: 0 0 20px rgba(191, 90, 242, 0.25);
+}
+
+.badge-cancer {
+    background: linear-gradient(180deg, rgba(255, 69, 58, 0.38) 0%, rgba(255, 69, 58, 0.15) 100%);
+    color: #ffffff;
+    border: 1.5px solid rgba(255, 69, 58, 0.8);
+    box-shadow: 0 0 28px rgba(255, 69, 58, 0.45);
 }
 
 .progress-bar-container {
-    background: #e2e8f0;
+    background: rgba(255, 255, 255, 0.1);
     border-radius: 9999px;
-    height: 12px;
+    height: 10px;
     overflow: hidden;
-    margin: 10px 0 16px;
+    margin: 12px 0 18px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+    position: relative;
 }
 
 .progress-bar-fill {
     height: 100%;
-    background: linear-gradient(90deg, #06b6d4, #0e7490);
+    background: linear-gradient(90deg, #8e8e93 0%, #ffffff 50%, #e5e5ea 100%);
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.6);
     border-radius: 9999px;
-    transition: width 0.8s ease-in-out;
+    transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
 }
 
 /* ----------------- DOCTOR FINDER SECTION ----------------- */
 .doctor-finder {
-    background: white;
-    border-radius: 18px;
-    padding: 30px;
-    box-shadow: var(--shadow-md);
-    border: 1px solid var(--border-color);
-    margin-bottom: 30px;
-}
-
-.filter-bar {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-    background: #f8fafc;
-    padding: 16px 20px;
-    border-radius: 12px;
-    border: 1px solid var(--border-color);
-}
-
-.filter-bar label {
-    font-size: 14px;
-    font-weight: 700;
-    color: #334155;
+    padding: 34px;
+    margin-bottom: 32px;
+    border-radius: 26px;
 }
 
 .doctor-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 22px;
+    gap: 24px;
 }
 
 .doctor-card-item {
-    background: #ffffff;
-    border-radius: 14px;
-    border: 1px solid var(--border-color);
-    padding: 22px;
-    box-shadow: var(--shadow-sm);
+    padding: 26px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: all 0.2s;
+    border-radius: 22px;
 }
 
 .doctor-card-item:hover {
-    box-shadow: var(--shadow-md);
-    border-color: #cbd5e1;
+    transform: translateY(-4px);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.95), var(--glass-inner-reflection), 0 0 25px rgba(255, 255, 255, 0.08);
+    border-color: var(--glass-border-hover);
 }
 
 .doctor-card-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
 }
 
 .doctor-name {
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 700;
-    color: #0f172a;
+    color: #ffffff;
+    letter-spacing: -0.2px;
 }
 
 .status-tag {
-    padding: 4px 10px;
+    padding: 5px 12px;
     border-radius: 9999px;
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3);
 }
 
 .status-available {
-    background: #dcfce7;
-    color: #166534;
+    background: linear-gradient(180deg, rgba(48, 209, 88, 0.24) 0%, rgba(48, 209, 88, 0.08) 100%);
+    color: #7df59b;
+    border: 1px solid rgba(48, 209, 88, 0.45);
+    box-shadow: 0 0 14px rgba(48, 209, 88, 0.2);
 }
 
 .status-unavailable {
-    background: #fee2e2;
-    color: #991b1b;
+    background: linear-gradient(180deg, rgba(255, 69, 58, 0.24) 0%, rgba(255, 69, 58, 0.08) 100%);
+    color: #fca5a5;
+    border: 1px solid rgba(255, 69, 58, 0.45);
 }
 
 .status-sunday {
-    background: #f1f5f9;
-    color: #64748b;
+    background: rgba(255, 255, 255, 0.08);
+    color: #a1a1a6;
+    border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .hospital-name {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
-    color: var(--primary);
+    color: #e5e5ea;
     margin-bottom: 4px;
 }
 
 .doctor-address {
-    font-size: 12px;
+    font-size: 13px;
     color: var(--text-muted);
-    margin-bottom: 12px;
+    margin-bottom: 16px;
 }
 
 .schedule-box {
-    background: #f8fafc;
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 12px;
-    margin-bottom: 16px;
-    border: 1px solid #f1f5f9;
+    background: rgba(6, 6, 10, 0.7);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 13px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e5e5ea;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
-/* ----------------- UPI-STYLE APPOINTMENT CONFIRMATION POPUP ----------------- */
+/* ----------------- TABLES (REQUESTS & APPOINTMENTS) ----------------- */
+.requests-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+}
+
+.requests-table th,
+.requests-table td {
+    padding: 16px 20px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 13.5px;
+}
+
+.requests-table th {
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+}
+
+.requests-table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.requests-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+/* ----------------- MODALS (APPLE TRUE BLACK LIQUID GLASS) ----------------- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 500;
+    padding: 20px;
+}
+
+.modal-dialog {
+    background: rgba(10, 10, 14, 0.92);
+    backdrop-filter: blur(40px) saturate(220%);
+    -webkit-backdrop-filter: blur(40px) saturate(220%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 
+        0 30px 80px rgba(0, 0, 0, 0.98), 
+        inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.45);
+    border-radius: 26px;
+    padding: 32px;
+    width: 100%;
+    max-width: 500px;
+    position: relative;
+    overflow: hidden;
+    animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-dialog::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+}
+
+@keyframes modalPop {
+    0% { transform: scale(0.92); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* UPI / APPLE PAY CONFIRMATION MODAL */
 .upi-modal-overlay {
     position: fixed;
     top: 0;
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: rgba(15, 23, 42, 0.75);
-    backdrop-filter: blur(6px);
+    background: rgba(0, 0, 0, 0.88);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
     display: none;
     justify-content: center;
     align-items: center;
@@ -668,60 +1381,79 @@ body {
 }
 
 .upi-modal-card {
-    background: #ffffff;
+    background: rgba(10, 10, 14, 0.94);
+    backdrop-filter: blur(40px) saturate(220%);
+    -webkit-backdrop-filter: blur(40px) saturate(220%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     width: 100%;
     max-width: 480px;
-    border-radius: 24px;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    border-radius: 28px;
+    box-shadow: 
+        0 35px 80px rgba(0, 0, 0, 0.98), 
+        inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.45);
     overflow: hidden;
     text-align: center;
-    animation: upiCardPop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: upiCardPop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+}
+
+.upi-modal-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
 }
 
 @keyframes upiCardPop {
-    0% { transform: scale(0.85); opacity: 0; }
+    0% { transform: scale(0.9); opacity: 0; }
     100% { transform: scale(1); opacity: 1; }
 }
 
 .upi-modal-header {
-    background: linear-gradient(135deg, #059669, #10b981);
-    color: white;
-    padding: 36px 24px 28px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    padding: 36px 26px 28px;
     position: relative;
 }
 
-/* UPI Animated Green Checkmark */
 .upi-checkmark-circle {
     width: 80px;
     height: 80px;
-    background: #ffffff;
+    background: linear-gradient(145deg, rgba(48, 209, 88, 0.3) 0%, rgba(48, 209, 88, 0.1) 100%);
+    border: 2px solid rgba(48, 209, 88, 0.65);
+    box-shadow: 
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.6), 
+        0 0 35px rgba(48, 209, 88, 0.35);
     border-radius: 50%;
-    margin: 0 auto 16px;
+    margin: 0 auto 18px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
     position: relative;
-    animation: bounceIn 0.6s ease;
+    animation: bounceIn 0.5s ease;
 }
 
 @keyframes bounceIn {
     0% { transform: scale(0); }
-    50% { transform: scale(1.15); }
+    60% { transform: scale(1.12); }
     100% { transform: scale(1); }
 }
 
 .upi-checkmark-svg {
-    width: 46px;
-    height: 46px;
-    stroke: #059669;
+    width: 44px;
+    height: 44px;
+    stroke: #30d158;
     stroke-width: 4;
     stroke-linecap: round;
     stroke-linejoin: round;
     fill: none;
     stroke-dasharray: 48;
     stroke-dashoffset: 48;
-    animation: drawCheck 0.5s 0.3s forwards ease-in-out;
+    animation: drawCheck 0.5s 0.2s forwards ease-in-out;
 }
 
 @keyframes drawCheck {
@@ -729,34 +1461,35 @@ body {
 }
 
 .upi-modal-header h2 {
-    font-size: 22px;
+    font-size: 23px;
     font-weight: 800;
-    letter-spacing: -0.5px;
+    color: #ffffff;
+    letter-spacing: -0.3px;
 }
 
 .upi-modal-header p {
-    font-size: 13px;
-    opacity: 0.9;
-    margin-top: 4px;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin-top: 5px;
 }
 
 .upi-modal-body {
-    padding: 26px 28px;
+    padding: 26px 30px;
     text-align: left;
 }
 
 .upi-detail-row {
     display: flex;
     align-items: flex-start;
-    gap: 14px;
-    padding: 12px 0;
-    border-bottom: 1px solid #f1f5f9;
+    gap: 16px;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .upi-detail-icon {
-    font-size: 20px;
-    color: var(--primary);
-    width: 24px;
+    font-size: 21px;
+    width: 26px;
+    opacity: 0.95;
 }
 
 .upi-detail-content {
@@ -764,107 +1497,119 @@ body {
 }
 
 .upi-detail-content .label {
-    font-size: 11px;
+    font-size: 11.5px;
     text-transform: uppercase;
     color: var(--text-muted);
     font-weight: 700;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
 }
 
 .upi-detail-content .value {
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 700;
-    color: #1e293b;
+    color: #ffffff;
     margin-top: 2px;
 }
 
 .upi-call-box {
-    background: #ecfdf5;
-    border: 1px dashed #10b981;
-    border-radius: 12px;
-    padding: 14px 16px;
-    margin-top: 18px;
+    background: linear-gradient(180deg, rgba(48, 209, 88, 0.16) 0%, rgba(48, 209, 88, 0.05) 100%);
+    border: 1px dashed rgba(48, 209, 88, 0.45);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-top: 20px;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
 }
 
 .upi-call-box .title {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 800;
-    color: #065f46;
+    color: #7df59b;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
 }
 
 .upi-call-box .contact {
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 700;
-    color: #047857;
+    color: #ffffff;
     margin-top: 4px;
 }
 
 .upi-modal-footer {
-    padding: 0 28px 24px;
+    padding: 0 30px 28px;
 }
 
-/* ----------------- DOCTOR DASHBOARD ----------------- */
-.doctor-header {
-    background: white;
-    border-radius: 16px;
-    padding: 26px 30px;
-    box-shadow: var(--shadow-sm);
-    border: 1px solid var(--border-color);
-    margin-bottom: 24px;
-}
-
-.verified-doctor-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #ecfdf5;
-    color: #059669;
-    border: 1px solid #a7f3d0;
-    padding: 4px 12px;
+/* ----------------- STEP SEGMENTED CONTROLS ----------------- */
+.step-segmented-control {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 6px;
+    background: rgba(8, 8, 12, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 9999px;
-    font-size: 12px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+.step-pill {
+    padding: 8px 18px;
+    border-radius: 9999px;
+    font-size: 13px;
     font-weight: 700;
-}
-
-.capacity-meter {
-    background: #f8fafc;
-    border-radius: 12px;
-    padding: 16px 20px;
-    border: 1px solid var(--border-color);
-    margin-top: 16px;
-}
-
-.requests-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 12px;
-}
-
-.requests-table th, .requests-table td {
-    padding: 14px 16px;
-    text-align: left;
-    border-bottom: 1px solid var(--border-color);
-    font-size: 14px;
-}
-
-.requests-table th {
-    background: #f8fafc;
     color: var(--text-muted);
-    font-weight: 600;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    transition: all 0.25s ease;
+}
+
+.step-pill.active {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.08) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.7), 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
 /* ----------------- FOOTER ----------------- */
 .footer {
-    background: white;
-    border-top: 1px solid var(--border-color);
+    background: rgba(0, 0, 0, 0.85);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     text-align: center;
-    padding: 20px;
+    padding: 24px;
     font-size: 13px;
     color: var(--text-muted);
     margin-top: auto;
+    position: relative;
+    z-index: 10;
+}
+
+.footer strong {
+    color: #ffffff;
+}
+
+/* ----------------- SCROLLBAR & SELECTION ----------------- */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 4px;
+    border: 2px solid #000000;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.4);
+}
+
+::selection {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
 }
