@@ -8,9 +8,13 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- font-display=optional: render immediately with system font; swap in web font when cached -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" rel="stylesheet">
     <style>
+        /* Critical inline — avoids FOUC before stylesheet loads */
         body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", system-ui, sans-serif; }
+        /* Liquid Glass engine loads after first paint — prevent flash */
+        [data-liquid-glass] { will-change: backdrop-filter; }
     </style>
 </head>
 <body>
@@ -71,8 +75,8 @@
         <p><strong>Derma AI</strong> &bull; Multi-Disease CNN Dermatological System &bull; Vitiligo, Acne, Eczema, Psoriasis, Skin Cancer &bull; Dharwad Specialist Network</p>
     </footer>
 
-    <!-- Official Aceternity UI Liquid Glass Refraction Engine -->
-    <script src="{{ url_for('static', filename='js/liquid-glass.js') }}"></script>
+    <!-- Official Aceternity UI Liquid Glass Refraction Engine — deferred so it never blocks first paint -->
+    <script src="{{ url_for('static', filename='js/liquid-glass.js') }}" defer></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

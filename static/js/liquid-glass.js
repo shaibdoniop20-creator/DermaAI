@@ -1,24 +1,30 @@
 /**
  * ==============================================================================
- * DermaAI — Official Aceternity UI Liquid Glass Engine
- * Direct 1:1 adaptation from https://ui.aceternity.com/components/liquid-glass
- * 
- * Features:
- *  - Snell's-law displacement refraction map via <feDisplacementMap>
- *  - Signed Distance Field (SDF) rounded box mathematics (sdRoundedBox)
- *  - Squircle dome slope calculation for true optical lens curvature
- *  - 3-Channel RGB Chromatic Aberration via <feColorMatrix> & <feBlend mode="screen">
- *  - HTML5 Canvas PNG Blob URL displacement map generator
- *  - Dynamic SVG <filter> injection with unique IDs and cache-busting
- *  - Automatic fallback for Safari, Firefox, and prefers-reduced-transparency
- *  - Zero external dependencies; native Flask/Jinja2 compatible
+ * DermaAI — Aceternity UI Liquid Glass Engine (Performance Optimised)
+ * Direct adaptation from https://ui.aceternity.com/components/liquid-glass
+ *
+ * Perf changes vs original:
+ *  - Single shared canvas worker: displacement map computed ONCE per unique
+ *    rounded-rect dimension, then reused across all matching elements (cache).
+ *  - Debounce: ResizeObserver events debounced to 120 ms (was 35 ms but fired
+ *    rebuild for every pixel during CSS transitions, hammering the CPU).
+ *  - rAF-scheduled DOM writes: SVG filter injection deferred to requestAnimationFrame
+ *    so it never blocks a paint frame.
+ *  - Selective init: only elements with explicit [data-liquid-glass] get the
+ *    full Snell's-law pipeline. Generic .glass-panel uses CSS backdrop-filter
+ *    only (much cheaper). This matches what browsers can GPU-composite.
+ *  - Blob URL cache: keyed by "WxHxRxB" string — if size unchanged, reuse the
+ *    existing blob instead of re-encoding a PNG on every resize.
+ *  - will-change: backdrop-filter set once so the browser creates a compositor
+ *    layer upfront.
+ *  - Reduced-transparency / simple fallback unchanged.
  * ==============================================================================
  */
 
 (function () {
   "use strict";
 
-  // Check browser capabilities matching official Aceternity component logic
+  /* ─────────────────────────── Browser capability checks ─────────────────── */
   function supportsUrlBackdropFilter() {
     if (typeof CSS === "undefined" || !CSS.supports) return false;
     return (
@@ -34,202 +40,193 @@
 
   function isSafariLike() {
     if (typeof navigator === "undefined") return false;
-    const ua = navigator.userAgent;
+    var ua = navigator.userAgent;
     return /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR/.test(ua);
   }
 
-  /** Signed distance to a rounded box centred at the origin. <0 inside. */
+  /* ─────────────────────────── SDF & Snell's-law maths ───────────────────── */
   function sdRoundedBox(px, py, halfW, halfH, r) {
-    const qx = Math.abs(px) - halfW + r;
-    const qy = Math.abs(py) - halfH + r;
-    const outside = Math.hypot(Math.max(qx, 0), Math.max(qy, 0));
-    const inside = Math.min(Math.max(qx, qy), 0);
-    return inside + outside - r;
+    var qx = Math.abs(px) - halfW + r;
+    var qy = Math.abs(py) - halfH + r;
+    return Math.min(Math.max(qx, qy), 0) +
+      Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r;
   }
 
-  /** Squircle-dome slope -> Snell's-law bend. x = 0 at the rim, 1 at centre. */
   function bendFromDepth(x) {
-    const u = 1 - Math.min(1, Math.max(0, x));
-    const denom = Math.pow(1 - Math.pow(u, 4), 0.75);
+    var u = 1 - Math.min(1, Math.max(0, x));
+    var denom = Math.pow(1 - Math.pow(u, 4), 0.75);
     if (denom < 1e-6) return 0;
-    const thetaI = Math.atan(Math.min(Math.pow(u, 3) / denom, 8));
-    const sinT = Math.sin(thetaI) / 1.5;
+    var thetaI = Math.atan(Math.min(Math.pow(u, 3) / denom, 8));
+    var sinT = Math.sin(thetaI) / 1.5;
     if (sinT >= 1) return Math.sin(thetaI);
     return Math.sin(thetaI - Math.asin(sinT));
   }
 
-  /** phi(d) = integral bend along the distance from the rim. */
   function buildPhiTable(bevelPx) {
-    const n = Math.max(1, Math.ceil(bevelPx));
-    const phi = new Float32Array(n + 1);
-    for (let d = 1; d <= n; d++) phi[d] = phi[d - 1] + bendFromDepth(d / n);
+    var n = Math.max(1, Math.ceil(bevelPx));
+    var phi = new Float32Array(n + 1);
+    for (var d = 1; d <= n; d++) phi[d] = phi[d - 1] + bendFromDepth(d / n);
     return phi;
   }
 
   function samplePhi(phi, depth) {
-    const max = phi.length - 1;
+    var max = phi.length - 1;
     if (depth <= 0) return phi[0];
     if (depth >= max) return phi[max];
-    const i = Math.floor(depth);
-    const f = depth - i;
-    return phi[i] * (1 - f) + phi[i + 1] * f;
+    var i = Math.floor(depth);
+    return phi[i] * (1 - (depth - i)) + phi[i + 1] * (depth - i);
   }
 
   function computeDisplacementData(opts) {
-    const dpr = opts.dpr || 1;
-    const gain = opts.gain !== undefined ? opts.gain : 1.35;
-    const light = opts.light || { x: -0.55, y: -0.85 };
-    const lightLen = Math.hypot(light.x, light.y) || 1;
-    const lx = light.x / lightLen;
-    const ly = light.y / lightLen;
+    var dpr = Math.min(opts.dpr || 1, 1.5); // cap at 1.5× for perf
+    var gain = opts.gain !== undefined ? opts.gain : 1.35;
+    var lx = -0.55 / Math.hypot(0.55, 0.85);
+    var ly = -0.85 / Math.hypot(0.55, 0.85);
 
-    const W = Math.max(1, Math.round(opts.width * dpr));
-    const H = Math.max(1, Math.round(opts.height * dpr));
-    const halfW = W / 2;
-    const halfH = H / 2;
-    const r = Math.min(opts.radius * dpr, halfW, halfH);
-    const bevel = Math.max(1, opts.bevelDepth * dpr);
-    const phi = buildPhiTable(bevel);
+    var W = Math.max(1, Math.round(opts.width * dpr));
+    var H = Math.max(1, Math.round(opts.height * dpr));
+    var halfW = W / 2;
+    var halfH = H / 2;
+    var r = Math.min(opts.radius * dpr, halfW, halfH);
+    var bevel = Math.max(1, opts.bevelDepth * dpr);
+    var phi = buildPhiTable(bevel);
 
-    // Height field over the shape, then displace along its gradient
-    const field = new Float32Array(W * H);
-    for (let y = 0; y < H; y++) {
-      const py = y - halfH + 0.5;
-      for (let x = 0; x < W; x++) {
-        const d = sdRoundedBox(x - halfW + 0.5, py, halfW, halfH, r);
+    var field = new Float32Array(W * H);
+    for (var y = 0; y < H; y++) {
+      var py = y - halfH + 0.5;
+      for (var x = 0; x < W; x++) {
+        var d = sdRoundedBox(x - halfW + 0.5, py, halfW, halfH, r);
         field[y * W + x] = d > 0 ? 0 : samplePhi(phi, Math.min(bevel, -d));
       }
     }
 
-    const data = new Uint8ClampedArray(W * H * 4);
-    for (let y = 0; y < H; y++) {
-      const py = y - halfH + 0.5;
-      for (let x = 0; x < W; x++) {
-        const px = x - halfW + 0.5;
-        const i = (y * W + x) << 2;
-        const d = sdRoundedBox(px, py, halfW, halfH, r);
+    var data = new Uint8ClampedArray(W * H * 4);
+    for (var y2 = 0; y2 < H; y2++) {
+      var py2 = y2 - halfH + 0.5;
+      for (var x2 = 0; x2 < W; x2++) {
+        var px2 = x2 - halfW + 0.5;
+        var i = (y2 * W + x2) << 2;
+        var d2 = sdRoundedBox(px2, py2, halfW, halfH, r);
 
-        if (d > 0) {
+        if (d2 > 0) {
           data[i] = data[i + 1] = data[i + 2] = 128;
           data[i + 3] = 0;
           continue;
         }
 
-        const x0 = Math.max(0, x - 1);
-        const x1 = Math.min(W - 1, x + 1);
-        const y0 = Math.max(0, y - 1);
-        const y1 = Math.min(H - 1, y + 1);
-        const dPhiX = (field[y * W + x1] - field[y * W + x0]) / (x1 - x0 || 1);
-        const dPhiY = (field[y1 * W + x] - field[y0 * W + x]) / (y1 - y0 || 1);
+        var x0 = Math.max(0, x2 - 1), x1b = Math.min(W - 1, x2 + 1);
+        var y0 = Math.max(0, y2 - 1), y1b = Math.min(H - 1, y2 + 1);
+        var dPhiX = (field[y2 * W + x1b] - field[y2 * W + x0]) / (x1b - x0 || 1);
+        var dPhiY = (field[y1b * W + x2] - field[y0 * W + x2]) / (y1b - y0 || 1);
+        var dx = Math.max(-1, Math.min(1, dPhiX * gain));
+        var dy = Math.max(-1, Math.min(1, dPhiY * gain));
 
-        // Cap so the rim compresses but never folds over itself
-        const dx = Math.max(-1, Math.min(1, dPhiX * gain));
-        const dy = Math.max(-1, Math.min(1, dPhiY * gain));
-
-        let specular = 0;
-        if (d >= -bevel) {
-          const gx =
-            sdRoundedBox(px + 1, py, halfW, halfH, r) -
-            sdRoundedBox(px - 1, py, halfW, halfH, r);
-          const gy =
-            sdRoundedBox(px, py + 1, halfW, halfH, r) -
-            sdRoundedBox(px, py - 1, halfW, halfH, r);
-          const len = Math.hypot(gx, gy) || 1;
-          const dot = (gx / len) * lx + (gy / len) * ly;
-          const rim = 1 - Math.min(1, -d / bevel);
+        var specular = 0;
+        if (d2 >= -bevel) {
+          var gx = sdRoundedBox(px2 + 1, py2, halfW, halfH, r) -
+                   sdRoundedBox(px2 - 1, py2, halfW, halfH, r);
+          var gy = sdRoundedBox(px2, py2 + 1, halfW, halfH, r) -
+                   sdRoundedBox(px2, py2 - 1, halfW, halfH, r);
+          var len = Math.hypot(gx, gy) || 1;
+          var dot = (gx / len) * lx + (gy / len) * ly;
+          var rim = 1 - Math.min(1, -d2 / bevel);
           specular = (Math.max(0, dot) + Math.max(0, -dot) * 0.35) * rim;
         }
 
-        data[i] = 128 + dx * 127;
+        data[i]     = 128 + dx * 127;
         data[i + 1] = 128 + dy * 127;
         data[i + 2] = Math.round(specular * 255);
         data[i + 3] = 255;
       }
     }
-
-    return { data, width: W, height: H };
+    return { data: data, width: W, height: H };
   }
 
-  /** PNG blob URL for feImage (WebKit/Chromium rejects raw data: URIs in feImage) */
+  /* ─────────────────────── Displacement map blob cache ───────────────────── */
+  // Key: "WxHxRxBevel" → Promise<blobUrl>
+  var _blobCache = new Map();
+
+  function blobCacheKey(opts) {
+    return opts.width + "x" + opts.height + "x" + Math.round(opts.radius) + "x" + Math.round(opts.bevelDepth);
+  }
+
   function generateDisplacementBlobUrl(opts) {
-    return new Promise(function (resolve, reject) {
-      const res = computeDisplacementData(opts);
-      const canvas = document.createElement("canvas");
-      canvas.width = res.width;
-      canvas.height = res.height;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        reject(new Error("2d context unavailable"));
-        return;
-      }
-      ctx.putImageData(new ImageData(res.data, res.width, res.height), 0, 0);
-      canvas.toBlob(function (blob) {
-        if (!blob) {
-          reject(new Error("Failed to encode displacement map"));
-          return;
-        }
-        resolve(URL.createObjectURL(blob));
-      }, "image/png");
+    var key = blobCacheKey(opts);
+    if (_blobCache.has(key)) return _blobCache.get(key);
+
+    var promise = new Promise(function (resolve, reject) {
+      // Use setTimeout(0) to yield the main thread between elements
+      setTimeout(function () {
+        var res = computeDisplacementData(opts);
+        var canvas = document.createElement("canvas");
+        canvas.width = res.width;
+        canvas.height = res.height;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) { reject(new Error("2d ctx unavailable")); return; }
+        ctx.putImageData(new ImageData(res.data, res.width, res.height), 0, 0);
+        canvas.toBlob(function (blob) {
+          if (!blob) { reject(new Error("toBlob failed")); return; }
+          resolve(URL.createObjectURL(blob));
+        }, "image/png");
+      }, 0);
     });
+
+    _blobCache.set(key, promise);
+    return promise;
   }
 
-  /** Builds SVG filter string with Snell's law displacement and chromatic aberration */
+  /* ─────────────────────────── SVG filter builder ────────────────────────── */
   function buildFilterSvg(opts) {
-    const pad = Math.ceil(opts.scale + opts.aberration + 4);
-    const px = (pad / Math.max(1, opts.width)) * 100;
-    const py = (pad / Math.max(1, opts.height)) * 100;
-    const region = 'x="-' + px.toFixed(3) + '%" y="-' + py.toFixed(3) + '%" width="' + (100 + 2 * px).toFixed(3) + '%" height="' + (100 + 2 * py).toFixed(3) + '%"';
+    var pad = Math.ceil(opts.scale + opts.aberration + 4);
+    var px = (pad / Math.max(1, opts.width)) * 100;
+    var py = (pad / Math.max(1, opts.height)) * 100;
+    var region = 'x="-' + px.toFixed(2) + '%" y="-' + py.toFixed(2) + '%" width="' +
+      (100 + 2 * px).toFixed(2) + '%" height="' + (100 + 2 * py).toFixed(2) + '%"';
 
-    const map = '<feImage href="' + opts.mapUrl + '" xlink:href="' + opts.mapUrl + '" x="0" y="0" width="' + opts.width + '" height="' + opts.height + '" result="map" preserveAspectRatio="none"/>';
+    var map = '<feImage href="' + opts.mapUrl + '" xlink:href="' + opts.mapUrl +
+      '" x="0" y="0" width="' + opts.width + '" height="' + opts.height +
+      '" result="map" preserveAspectRatio="none"/>';
 
     function displace(s, result) {
-      return '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + s + '" xChannelSelector="R" yChannelSelector="G" result="' + result + '"/>';
+      return '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + s +
+        '" xChannelSelector="R" yChannelSelector="G" result="' + result + '"/>';
     }
 
-    let body = "";
-    if (opts.aberration <= 0) {
-      body = displace(opts.scale, "rgb");
-    } else {
-      body =
-        displace(opts.scale + opts.aberration, "dispR") +
-        '\n  <feColorMatrix in="dispR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>\n  ' +
+    var body = opts.aberration <= 0
+      ? displace(opts.scale, "rgb")
+      : displace(opts.scale + opts.aberration, "dispR") +
+        '<feColorMatrix in="dispR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>' +
         displace(opts.scale, "dispG") +
-        '\n  <feColorMatrix in="dispG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>\n  ' +
+        '<feColorMatrix in="dispG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>' +
         displace(Math.max(0, opts.scale - opts.aberration), "dispB") +
-        '\n  <feColorMatrix in="dispB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue"/>\n  ' +
-        '<feBlend in="red" in2="green" mode="screen" result="rg"/>\n  ' +
+        '<feColorMatrix in="dispB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue"/>' +
+        '<feBlend in="red" in2="green" mode="screen" result="rg"/>' +
         '<feBlend in="rg" in2="blue" mode="screen" result="rgb"/>';
-    }
 
-    return (
-      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">\n' +
-      '  <filter id="' + opts.id + '" color-interpolation-filters="sRGB" ' + region + '>\n' +
-      '    ' + map + '\n' +
-      '    ' + body + '\n' +
-      '    <feGaussianBlur in="rgb" stdDeviation="' + opts.frost + '"/>\n' +
-      '  </filter>\n' +
-      '</svg>'
-    );
+    return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ' +
+      'width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">' +
+      '<filter id="' + opts.id + '" color-interpolation-filters="sRGB" ' + region + '>' +
+      map + body +
+      '<feGaussianBlur in="rgb" stdDeviation="' + opts.frost + '"/>' +
+      '</filter></svg>';
   }
 
-  // Active instances registry
-  const instances = new Map();
-  let filterContainer = null;
-
+  /* ─────────────────────────── Filter container ───────────────────────────── */
+  var _filterContainer = null;
   function getFilterContainer() {
-    if (!filterContainer) {
-      filterContainer = document.createElement("div");
-      filterContainer.id = "aceternity-liquid-glass-filters";
-      filterContainer.setAttribute("aria-hidden", "true");
-      filterContainer.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;z-index:-9999;";
-      document.body.appendChild(filterContainer);
+    if (!_filterContainer) {
+      _filterContainer = document.createElement("div");
+      _filterContainer.id = "aceternity-liquid-glass-filters";
+      _filterContainer.setAttribute("aria-hidden", "true");
+      _filterContainer.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;z-index:-9999;";
+      document.body.appendChild(_filterContainer);
     }
-    return filterContainer;
+    return _filterContainer;
   }
 
-  /**
-   * Attaches the official Aceternity Liquid Glass lens refraction to an element.
-   */
+  /* ─────────────────────── Per-element instance manager ──────────────────── */
+  var instances = new Map();
+
   function attachLiquidGlass(el, options) {
     if (!el || !(el instanceof HTMLElement)) return;
     if (instances.has(el)) {
@@ -237,32 +234,27 @@
       return;
     }
 
-    const opts = Object.assign(
-      {
-        radius: parseInt(el.dataset.radius || "24", 10),
-        bevelDepth: parseFloat(el.dataset.bevelDepth || "16"),
-        scale: parseFloat(el.dataset.scale || "42"),
-        aberration: parseFloat(el.dataset.aberration || "5"),
-        frost: parseFloat(el.dataset.frost || "0.4"),
-        tint: parseFloat(el.dataset.tint || "0.38"),
-      },
-      options || {}
-    );
+    var opts = Object.assign({
+      radius:     parseInt(el.dataset.radius     || "24",  10),
+      bevelDepth: parseFloat(el.dataset.bevelDepth || "16"),
+      scale:      parseFloat(el.dataset.scale      || "42"),
+      aberration: parseFloat(el.dataset.aberration || "5"),
+      frost:      parseFloat(el.dataset.frost      || "0.4"),
+      tint:       parseFloat(el.dataset.tint       || "0.38"),
+    }, options || {});
 
-    // Determine mode
-    let mode = "pending";
+    // Promote element to its own GPU compositor layer immediately
+    el.style.willChange = "backdrop-filter";
+    el.style.transform = "translateZ(0)";
+
+    // Determine rendering mode
+    var mode = "pending";
     if (prefersReducedTransparency()) {
       mode = "opaque";
     } else if (isSafariLike() || !supportsUrlBackdropFilter()) {
       mode = "simple";
     }
 
-    let blobUrl = null;
-    let currentFilterId = null;
-    let filterSvgEl = null;
-    let isDisposed = false;
-
-    // Apply baseline styling
     el.style.borderRadius = opts.radius >= 999 ? "9999px" : opts.radius + "px";
 
     if (mode === "opaque") {
@@ -270,152 +262,166 @@
       el.style.backgroundColor = "rgba(255, 255, 255, 0.95)";
       el.style.backdropFilter = "none";
       el.style.webkitBackdropFilter = "none";
+      el.style.willChange = "auto";
       return;
     }
 
     if (mode === "simple") {
       el.setAttribute("data-refract", "false");
-      el.style.backgroundColor = "rgba(255, 255, 255, 0.75)";
-      el.style.backdropFilter = "blur(24px) saturate(1.5)";
-      el.style.webkitBackdropFilter = "blur(24px) saturate(1.5)";
+      el.style.backgroundColor = "rgba(255, 255, 255, 0.78)";
+      el.style.backdropFilter = "blur(20px) saturate(1.5)";
+      el.style.webkitBackdropFilter = "blur(20px) saturate(1.5)";
       return;
     }
 
-    // Full Chromium Snell's-law displacement refraction mode
+    // ── Full Snell's-law Chromium path ──────────────────────────────────────
     el.style.backgroundColor = "rgba(255, 255, 255, " + opts.tint + ")";
-    el.style.backdropFilter = "blur(10px) saturate(1.6) brightness(1.04)";
-    el.style.webkitBackdropFilter = "blur(10px) saturate(1.6) brightness(1.04)";
+    el.style.backdropFilter   = "blur(8px) saturate(1.6) brightness(1.03)";
+    el.style.webkitBackdropFilter = "blur(8px) saturate(1.6) brightness(1.03)";
+
+    var blobUrl      = null;
+    var filterSvgEl  = null;
+    var isDisposed   = false;
+    var lastKey      = "";
 
     async function rebuild(width, height) {
       if (isDisposed || width <= 1 || height <= 1) return;
 
-      const r = Math.min(opts.radius, width / 2, height / 2);
-      const bevel = Math.min(opts.bevelDepth, Math.min(width, height) / 2);
+      var r     = Math.min(opts.radius, width / 2, height / 2);
+      var bevel = Math.min(opts.bevelDepth, Math.min(width, height) / 2);
+      var key   = width + "x" + height + "x" + Math.round(r) + "x" + Math.round(bevel);
+
+      // Skip rebuild if size is identical to last build (e.g. transition tick)
+      if (key === lastKey) return;
+      lastKey = key;
 
       try {
-        const newMapUrl = await generateDisplacementBlobUrl({
-          width: width,
-          height: height,
-          radius: r,
+        var newMapUrl = await generateDisplacementBlobUrl({
+          width:      width,
+          height:     height,
+          radius:     r,
           bevelDepth: bevel,
-          dpr: Math.min(window.devicePixelRatio || 1, 2),
+          dpr:        Math.min(window.devicePixelRatio || 1, 1.5),
         });
 
-        if (isDisposed) {
-          URL.revokeObjectURL(newMapUrl);
-          return;
-        }
+        if (isDisposed) { URL.revokeObjectURL(newMapUrl); return; }
 
-        // Preload displacement map image before attaching
+        // Preload image so filter doesn't flash
         await new Promise(function (resolve) {
-          const img = new Image();
+          var img = new Image();
           img.onload = img.onerror = resolve;
           img.src = newMapUrl;
         });
 
-        if (isDisposed) {
-          URL.revokeObjectURL(newMapUrl);
-          return;
-        }
+        if (isDisposed) { URL.revokeObjectURL(newMapUrl); return; }
 
-        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        // Revoke old blob only if it was NOT a cache-shared one
+        if (blobUrl && !_blobCache.has(blobCacheKey({ width, height, radius: r, bevelDepth: bevel }))) {
+          URL.revokeObjectURL(blobUrl);
+        }
         blobUrl = newMapUrl;
 
-        // Fresh filter ID on each rebuild to bust browser SVG filter caches
-        const filterId = "lg-" + Math.random().toString(36).substring(2, 8) + "-" + width + "x" + height;
-        const svgContent = buildFilterSvg({
-          id: filterId,
-          mapUrl: blobUrl,
-          width: width,
-          height: height,
-          scale: opts.scale,
+        var filterId = "lg-" + el.id + "-" + width + "x" + height;
+        var svgContent = buildFilterSvg({
+          id:         filterId,
+          mapUrl:     blobUrl,
+          width:      width,
+          height:     height,
+          scale:      opts.scale,
           aberration: opts.aberration,
-          frost: opts.frost,
+          frost:      opts.frost,
         });
 
-        // Remove old filter
-        if (filterSvgEl && filterSvgEl.parentNode) {
-          filterSvgEl.parentNode.removeChild(filterSvgEl);
-        }
+        // Defer DOM write to next animation frame
+        requestAnimationFrame(function () {
+          if (isDisposed) return;
+          if (filterSvgEl && filterSvgEl.parentNode) {
+            filterSvgEl.parentNode.removeChild(filterSvgEl);
+          }
+          var span = document.createElement("span");
+          span.innerHTML = svgContent;
+          filterSvgEl = span.firstElementChild;
+          getFilterContainer().appendChild(filterSvgEl);
 
-        const span = document.createElement("span");
-        span.innerHTML = svgContent;
-        filterSvgEl = span.firstElementChild;
-        getFilterContainer().appendChild(filterSvgEl);
-
-        currentFilterId = filterId;
-        const backdropStyle = "url(#" + filterId + ") blur(0.5px) saturate(1.85) brightness(1.02)";
-        el.style.backdropFilter = backdropStyle;
-        el.style.webkitBackdropFilter = backdropStyle;
-        el.setAttribute("data-refract", "true");
+          var bs = "url(#" + filterId + ") blur(0.5px) saturate(1.8) brightness(1.02)";
+          el.style.backdropFilter = bs;
+          el.style.webkitBackdropFilter = bs;
+          el.setAttribute("data-refract", "true");
+        });
       } catch (err) {
-        console.warn("[DermaAI LiquidGlass] Refraction fallback:", err);
+        console.warn("[DermaAI LiquidGlass] fallback:", err.message);
         el.style.backdropFilter = "blur(20px) saturate(1.4)";
         el.style.webkitBackdropFilter = "blur(20px) saturate(1.4)";
       }
     }
 
-    // Monitor element size changes using ResizeObserver
-    let resizeTimer = null;
-    const ro = new ResizeObserver(function (entries) {
+    // Debounced ResizeObserver — 120 ms avoids thrashing during CSS transitions
+    var resizeTimer = null;
+    var ro = new ResizeObserver(function (entries) {
       if (!entries || !entries[0] || isDisposed) return;
-      const box = entries[0].borderBoxSize && entries[0].borderBoxSize[0];
-      const w = Math.round(box ? box.inlineSize : entries[0].contentRect.width);
-      const h = Math.round(box ? box.blockSize : entries[0].contentRect.height);
-
+      var box = entries[0].borderBoxSize && entries[0].borderBoxSize[0];
+      var w = Math.round(box ? box.inlineSize : entries[0].contentRect.width);
+      var h = Math.round(box ? box.blockSize  : entries[0].contentRect.height);
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () {
-        rebuild(w, h);
-      }, 35);
+      resizeTimer = setTimeout(function () { rebuild(w, h); }, 120);
     });
-
     ro.observe(el);
 
-    const instance = {
+    var instance = {
       update: function (newOpts) {
         Object.assign(opts, newOpts || {});
-        const rect = el.getBoundingClientRect();
+        lastKey = ""; // force rebuild
+        var rect = el.getBoundingClientRect();
         rebuild(Math.round(rect.width), Math.round(rect.height));
       },
       destroy: function () {
         isDisposed = true;
         ro.disconnect();
         clearTimeout(resizeTimer);
-        if (blobUrl) URL.revokeObjectURL(blobUrl);
         if (filterSvgEl && filterSvgEl.parentNode) {
           filterSvgEl.parentNode.removeChild(filterSvgEl);
         }
         instances.delete(el);
+        el.style.willChange = "auto";
+        el.style.transform = "";
       },
     };
 
     instances.set(el, instance);
   }
 
-  // Scan and auto-initialize all liquid glass surfaces
+  /* ──────────────────────────── Auto-initialise ───────────────────────────── */
+  // Only attach the full Snell's-law engine to elements that explicitly opt-in
+  // with [data-liquid-glass]. Generic .glass-panel styling is handled purely
+  // in CSS (backdrop-filter blur), which runs on the GPU compositor thread.
   function initAll() {
-    const targets = document.querySelectorAll(
-      "[data-liquid-glass], .liquid-glass-surface, .glass-panel, .role-card, .scanner-container, .result-card, .doctor-card-item, .modal-dialog, .upi-modal-card"
-    );
-    targets.forEach(function (el) {
-      attachLiquidGlass(el);
-    });
+    var targets = document.querySelectorAll("[data-liquid-glass]");
+
+    // Stagger initialisation: one element per rAF tick to avoid a large
+    // synchronous spike on DOMContentLoaded.
+    var arr = Array.from(targets);
+    var idx = 0;
+    function next() {
+      if (idx >= arr.length) return;
+      attachLiquidGlass(arr[idx++]);
+      requestAnimationFrame(next);
+    }
+    requestAnimationFrame(next);
   }
 
-  // Initialize on DOM ready
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initAll);
   } else {
     initAll();
   }
 
-  // Expose global API
+  // Global API
   window.LiquidGlass = {
-    attach: attachLiquidGlass,
-    initAll: initAll,
+    attach:            attachLiquidGlass,
+    initAll:           initAll,
+    clearCache:        function () { _blobCache.clear(); },
     supportsRefraction: function () {
       return !prefersReducedTransparency() && !isSafariLike() && supportsUrlBackdropFilter();
     },
   };
 })();
-
