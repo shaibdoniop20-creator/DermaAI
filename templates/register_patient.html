@@ -4,12 +4,14 @@
 
 {% block content %}
 <div style="max-width: 580px; margin: 36px auto;">
-    <div class="glass-panel" style="padding: 38px;">
+    <div class="glass-panel liquid-glass-surface" data-liquid-glass="true" data-radius="28" data-frost="0.08" data-aberration="1.5" style="padding: 38px 36px;">
         
         <div style="text-align: center; margin-bottom: 28px;">
             <div class="role-icon" style="margin: 0 auto 16px;">👤</div>
-            <h2 style="font-size: 24px; font-weight: 800; color: #ffffff;">Create Patient Account</h2>
-            <p style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">Register to access CNN skin diagnosis and book clinical consultations.</p>
+            <h2 style="font-size: 26px; font-weight: 800; color: var(--text-heading); letter-spacing: -0.4px;">Create Patient Account</h2>
+            <p style="font-size: 14px; color: var(--text-muted); margin-top: 6px; line-height: 1.5;">
+                Register to access the CNN skin analysis workspace and schedule consultations with verified local dermatologists.
+            </p>
         </div>
 
         <form action="{{ url_for('register_patient') }}" method="POST" id="patientRegForm">
@@ -41,11 +43,11 @@
             <div class="form-group">
                 <label for="city">City Where You Live *</label>
                 <input type="text" id="city" name="city" class="form-control" placeholder="e.g. Dharwad, Hubli, Bangalore" required>
-                <small style="color: var(--text-muted); font-size: 12px;">This connects you to the closest clinical specialists.</small>
+                <small style="color: var(--text-muted); font-size: 12px; display: block; margin-top: 4px;">Used to automatically suggest certified dermatologists practicing closest to you.</small>
             </div>
 
-            <div style="margin: 22px 0 16px; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 16px;">
-                <span style="font-size: 11px; font-weight: 700; color: #ffffff; text-transform: uppercase; letter-spacing: 0.6px;">Account Credentials</span>
+            <div style="margin: 24px 0 16px; border-top: 1px solid rgba(226, 232, 240, 0.85); padding-top: 18px;">
+                <span style="font-size: 11.5px; font-weight: 800; color: var(--text-heading); text-transform: uppercase; letter-spacing: 0.6px;">Account Credentials</span>
             </div>
 
             <div class="form-group">
@@ -65,13 +67,13 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 15px; margin-top: 14px;">
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 15px; margin-top: 16px;">
                 Register & Create Profile &rarr;
             </button>
         </form>
 
-        <div style="text-align: center; margin-top: 22px; font-size: 13px; color: var(--text-muted);">
-            Already registered? <a href="{{ url_for('home') }}" style="color: #ffffff; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;">Login here</a>
+        <div style="text-align: center; margin-top: 24px; font-size: 13.5px; color: var(--text-muted);">
+            Already have an account? <a href="{{ url_for('home') }}" style="color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 3px;">Log in here</a>
         </div>
 
     </div>

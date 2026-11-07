@@ -240,11 +240,11 @@
     const opts = Object.assign(
       {
         radius: parseInt(el.dataset.radius || "24", 10),
-        bevelDepth: parseFloat(el.dataset.bevelDepth || "14"),
-        scale: parseFloat(el.dataset.scale || "48"),
-        aberration: parseFloat(el.dataset.aberration || "4"),
+        bevelDepth: parseFloat(el.dataset.bevelDepth || "16"),
+        scale: parseFloat(el.dataset.scale || "42"),
+        aberration: parseFloat(el.dataset.aberration || "5"),
         frost: parseFloat(el.dataset.frost || "0.4"),
-        tint: parseFloat(el.dataset.tint || "0.12"),
+        tint: parseFloat(el.dataset.tint || "0.38"),
       },
       options || {}
     );
@@ -267,7 +267,7 @@
 
     if (mode === "opaque") {
       el.setAttribute("data-refract", "false");
-      el.style.backgroundColor = "rgba(10, 10, 14, 0.96)";
+      el.style.backgroundColor = "rgba(255, 255, 255, 0.95)";
       el.style.backdropFilter = "none";
       el.style.webkitBackdropFilter = "none";
       return;
@@ -275,9 +275,9 @@
 
     if (mode === "simple") {
       el.setAttribute("data-refract", "false");
-      el.style.backgroundColor = "rgba(12, 12, 18, 0.72)";
-      el.style.backdropFilter = "blur(20px) saturate(1.4)";
-      el.style.webkitBackdropFilter = "blur(20px) saturate(1.4)";
+      el.style.backgroundColor = "rgba(255, 255, 255, 0.75)";
+      el.style.backdropFilter = "blur(24px) saturate(1.5)";
+      el.style.webkitBackdropFilter = "blur(24px) saturate(1.5)";
       return;
     }
 
