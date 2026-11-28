@@ -29,7 +29,7 @@
             </div>
 
             <!-- WEEKLY PATIENT CAPACITY MONITOR -->
-            <div style="background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(226, 232, 240, 0.9); border-radius: 20px; padding: 20px 24px; min-width: 290px; text-align: right; box-shadow: var(--shadow-sm), inset 0 1px 0 #ffffff;">
+            <div style="background: rgba(10, 10, 14, 0.85); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 20px; padding: 20px 24px; min-width: 290px; text-align: right; box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.14);">
                 <div style="font-size: 11px; color: var(--text-muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">Weekly Intake Monitor</div>
                 <div style="font-size: 24px; font-weight: 800; color: var(--text-heading); margin: 4px 0;">
                     {{ accepted_count }} / {{ capacity }} <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Bookings</span>
@@ -94,7 +94,7 @@
                 </div>
 
                 <!-- SUNDAY OFF NOTICE -->
-                <div style="background: rgba(254, 242, 242, 0.9); border: 1px solid rgba(254, 202, 202, 0.8); border-radius: 14px; padding: 12px 16px; margin-bottom: 20px; font-size: 13px; color: #991b1b; display: flex; align-items: center; gap: 10px;">
+                <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(248, 113, 113, 0.35); border-radius: 14px; padding: 12px 16px; margin-bottom: 20px; font-size: 13px; color: #fca5a5; display: flex; align-items: center; gap: 10px;">
                     <span style="font-size: 16px;">🛑</span>
                     <span><strong>System Rule Enforced:</strong> Clinics are automatically <strong>Closed on Sundays</strong>. Patients cannot book Sunday appointments.</span>
                 </div>
@@ -129,18 +129,18 @@
                 </button>
             </form>
 
-            <div style="border-top: 1px solid rgba(226, 232, 240, 0.8); padding-top: 16px;">
+            <div style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 16px;">
                 <h4 style="font-size: 13px; font-weight: 800; color: var(--text-heading); margin-bottom: 12px;">Active Leave Dates:</h4>
                 {% if unavailability %}
                     <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px;">
                         {% for u in unavailability %}
-                            <li style="display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.85); padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(226, 232, 240, 0.85); box-shadow: 0 1px 3px rgba(100, 116, 139, 0.04); font-size: 13px;">
+                            <li style="display: flex; justify-content: space-between; align-items: center; background: rgba(10, 10, 14, 0.85); padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); font-size: 13px;">
                                 <div>
                                     <strong style="color: var(--text-heading);">{{ u['unavailable_date'] }}</strong>
                                     <span style="color: var(--text-muted); font-size: 11.5px; margin-left: 4px;">({{ u['reason'] }})</span>
                                 </div>
                                 <form action="{{ url_for('doctor_remove_unavailability', unavail_id=u['id']) }}" method="POST" style="margin: 0;">
-                                    <button type="submit" style="background: none; border: none; color: #e11d48; font-weight: 700; cursor: pointer; font-size: 12px; padding: 4px 8px; border-radius: 6px; transition: background 0.15s ease;">
+                                    <button type="submit" style="background: none; border: none; color: #fda4af; font-weight: 700; cursor: pointer; font-size: 12px; padding: 4px 8px; border-radius: 6px; transition: background 0.15s ease;">
                                         &times; Remove
                                     </button>
                                 </form>
@@ -167,7 +167,7 @@
             </div>
             
             <div style="display: flex; gap: 10px; align-items: center;">
-                <span class="status-tag" style="background: #fffbeb; color: #b45309; border: 1px solid rgba(245, 158, 11, 0.4);">
+                <span class="status-tag" style="background: rgba(245, 158, 11, 0.15); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.4);">
                     ⏳ {{ pending_count }} Pending
                 </span>
                 <span class="status-tag status-available">
@@ -201,7 +201,7 @@
                                     <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">{{ apt['time_slot'] }}</span>
                                 </td>
                                 <td style="max-width: 280px; font-size: 13px; color: var(--text-heading);">
-                                    <div style="background: rgba(248, 250, 252, 0.9); border: 1px solid rgba(226, 232, 240, 0.8); border-radius: 10px; padding: 8px 12px; font-size: 12.5px;">
+                                    <div style="background: rgba(10, 10, 14, 0.85); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 8px 12px; font-size: 12.5px;">
                                         {{ apt['patient_notes'] or 'Routine Skin Check' }}
                                     </div>
                                 </td>
@@ -209,7 +209,7 @@
                                     {% if apt['status'] == 'accepted' %}
                                         <span class="status-tag status-available">✓ Accepted</span>
                                     {% elif apt['status'] == 'pending' %}
-                                        <span class="status-tag" style="background: #fffbeb; color: #b45309; border: 1px solid rgba(245, 158, 11, 0.4);">⏳ Pending Review</span>
+                                        <span class="status-tag" style="background: rgba(245, 158, 11, 0.15); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.4);">⏳ Pending Review</span>
                                     {% elif apt['status'] == 'rejected' %}
                                         <span class="status-tag status-unavailable">✕ Declined</span>
                                     {% endif %}
@@ -223,13 +223,13 @@
                                                 </button>
                                             </form>
                                             <form action="{{ url_for('doctor_reject_appointment', appointment_id=apt['id']) }}" method="POST" style="margin: 0;">
-                                                <button type="submit" class="btn btn-outline btn-sm" style="color: #e11d48; border-color: rgba(244, 63, 94, 0.4); background: rgba(255, 241, 242, 0.6);">
+                                                <button type="submit" class="btn btn-outline btn-sm" style="color: #fda4af; border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.14);">
                                                     Decline
                                                 </button>
                                             </form>
                                         </div>
                                     {% elif apt['status'] == 'accepted' %}
-                                        <span style="color: #059669; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 4px;">
+                                        <span style="color: #34d399; font-weight: 700; font-size: 13px; display: inline-flex; align-items: center; gap: 4px;">
                                             <span>✓</span> Confirmed
                                         </span>
                                     {% else %}

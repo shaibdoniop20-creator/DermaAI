@@ -62,7 +62,7 @@
         <div class="section-title">
             <span>🔬</span>
             <h3>Early Dermatological Diagnosis Using CNN</h3>
-            <span style="font-size: 11px; background: rgba(2, 132, 199, 0.08); border: 1px solid rgba(2, 132, 199, 0.25); color: #0284c7; padding: 3px 12px; border-radius: 9999px; font-weight: 700; letter-spacing: 0.3px;">6-Disease CNN Model</span>
+            <span style="font-size: 11px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; padding: 3px 12px; border-radius: 9999px; font-weight: 700; letter-spacing: 0.3px;">6-Disease CNN Model</span>
         </div>
         <p class="section-desc">
             Upload or capture an image of the affected skin area. The deep-learning CNN detects: <strong>Normal Skin, Vitiligo, Acne, Eczema, Psoriasis</strong>, and <strong>Skin Cancer</strong> — complete with probability distribution and clinical risk indicators.
@@ -82,7 +82,7 @@
 
                         <!-- SCAN PREVIEW WITH LASER ANIMATION -->
                         <div class="scan-preview-box" id="previewBox">
-                            <img id="previewImage" class="scan-preview-img" src="" alt="Skin Preview">
+                            <img id="previewImage" class="scan-preview-img" src="" alt="Skin Preview" decoding="async">
                             <div class="laser-line" id="laserLine"></div>
                         </div>
 
@@ -136,7 +136,7 @@
                         <div id="confidenceFill" class="progress-bar-fill" style="width: 0%;"></div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: rgba(248, 250, 252, 0.85); padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(226, 232, 240, 0.9); margin-bottom: 14px; font-size: 13px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: rgba(10, 10, 14, 0.85); padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.14); margin-bottom: 14px; font-size: 13px;">
                         <div>
                             <span style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Severity Stage</span>
                             <div id="resultSeverity" style="font-weight: 700; color: var(--text-heading); margin-top: 2px;">-</div>
@@ -148,7 +148,7 @@
                     </div>
 
                     <!-- URGENT ALERT (skin cancer only) -->
-                    <div id="urgentAlert" style="display:none; background: rgba(255, 241, 242, 0.95); border: 1px solid rgba(244, 63, 94, 0.5); border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; font-size: 13.5px; color: #9f1239; font-weight: 600; box-shadow: 0 2px 10px rgba(225, 29, 72, 0.08);">
+                    <div id="urgentAlert" style="display:none; background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(251, 113, 133, 0.5); border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; font-size: 13.5px; color: #fecdd3; font-weight: 600; box-shadow: 0 2px 10px rgba(225, 29, 72, 0.2);">
                         &#x26A0;&#xFE0F; <strong>URGENT:</strong> High-risk lesion pattern detected. Immediate clinical biopsy & dermatological evaluation strongly recommended.
                     </div>
 
@@ -157,20 +157,20 @@
                     </div>
 
                     <!-- RECOMMENDATIONS -->
-                    <div id="resultRecsBox" style="display:none; background: rgba(236, 253, 245, 0.92); border: 1px solid rgba(52, 211, 153, 0.45); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; font-size: 13px; color: #065f46; line-height: 1.6;">
-                        <strong style="display:block; margin-bottom:6px; color: #047857; font-size: 13.5px;">Clinical Recommendations:</strong>
+                    <div id="resultRecsBox" style="display:none; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; font-size: 13px; color: #a7f3d0; line-height: 1.6;">
+                        <strong style="display:block; margin-bottom:6px; color: #6ee7b7; font-size: 13.5px;">Clinical Recommendations:</strong>
                         <div id="resultRecs" style="white-space:pre-line;"></div>
                     </div>
 
                     <!-- DIFFERENTIAL DIAGNOSIS PROBABILITY BARS -->
-                    <div style="background: rgba(248, 250, 252, 0.85); border: 1px solid rgba(226, 232, 240, 0.9); border-radius: 14px; padding: 16px; margin-bottom: 16px;">
+                    <div style="background: rgba(10, 10, 14, 0.85); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; padding: 16px; margin-bottom: 16px;">
                         <div style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px;">Differential Diagnosis Probabilities</div>
                         <div id="probBars"></div>
                     </div>
 
                     <!-- VISUAL SEGMENTATION HEATMAP -->
-                    <div style="display: flex; align-items: center; gap: 14px; background: rgba(248, 250, 252, 0.85); padding: 14px; border-radius: 14px; border: 1px solid rgba(226, 232, 240, 0.9); margin-bottom: 18px;">
-                        <img id="heatmapThumb" src="" style="width: 62px; height: 62px; border-radius: 12px; object-fit: cover; border: 1px solid rgba(203, 213, 225, 0.8); box-shadow: 0 2px 8px rgba(100, 116, 139, 0.1);" alt="Heatmap">
+                    <div style="display: flex; align-items: center; gap: 14px; background: rgba(10, 10, 14, 0.85); padding: 14px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.14); margin-bottom: 18px;">
+                        <img id="heatmapThumb" src="" decoding="async" style="width: 62px; height: 62px; border-radius: 12px; object-fit: cover; border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);" alt="Heatmap">
                         <div style="font-size: 12.5px;">
                             <strong style="color: var(--text-heading); font-size: 13.5px;">CNN Feature Map Overlay:</strong>
                             <p id="heatmapDesc" style="color: var(--text-muted); margin-top: 3px;">Lesion boundary segmented by CNN.</p>
@@ -244,9 +244,9 @@
                                 <div style="font-weight: 700; color: var(--text-heading); margin-bottom: 4px;">📅 Consultation Schedule:</div>
                                 <div>&bull; Morning: <strong style="color: var(--text-heading);">{{ doc['morning_slot'] }}</strong></div>
                                 <div>&bull; Evening: <strong style="color: var(--text-heading);">{{ doc['evening_slot'] }}</strong></div>
-                                <div style="color: #e11d48; font-weight: 600; margin-top: 4px;">&bull; Sunday: Closed (No Appointments)</div>
+                                <div style="color: #fda4af; font-weight: 600; margin-top: 4px;">&bull; Sunday: Closed (No Appointments)</div>
                                 {% if doc['unavailable_dates'] %}
-                                    <div style="color: #b45309; font-size: 11px; margin-top: 4px;">
+                                    <div style="color: #fde68a; font-size: 11px; margin-top: 4px;">
                                         &bull; Leaves: {{ doc['unavailable_dates']|join(', ') }}
                                     </div>
                                 {% endif %}
@@ -268,7 +268,7 @@
                     </div>
                 {% endfor %}
             {% else %}
-                <div style="grid-column: 1 / -1; background: rgba(255, 255, 255, 0.6); padding: 44px; text-align: center; border-radius: 20px; border: 1px dashed rgba(203, 213, 225, 0.9);">
+                <div style="grid-column: 1 / -1; background: rgba(10, 10, 14, 0.72); padding: 44px; text-align: center; border-radius: 20px; border: 1px dashed rgba(255, 255, 255, 0.2);">
                     <h4 style="color: var(--text-heading); font-size: 17px; font-weight: 700;">No registered dermatologists found in {{ selected_city }} yet.</h4>
                     <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Try selecting Dharwad or Hubli to view available specialists.</p>
                 </div>
@@ -316,7 +316,7 @@
                                     {% if apt['status'] == 'accepted' %}
                                         <span class="status-tag status-available">✓ Confirmed & Accepted</span>
                                     {% elif apt['status'] == 'pending' %}
-                                        <span class="status-tag" style="background: rgba(254, 243, 199, 0.9); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.4);">⏳ Pending Doctor Approval</span>
+                                        <span class="status-tag" style="background: rgba(245, 158, 11, 0.15); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.4);">⏳ Pending Doctor Approval</span>
                                     {% elif apt['status'] == 'rejected' %}
                                         <span class="status-tag status-unavailable">✕ Cancelled / Declined</span>
                                     {% endif %}
@@ -351,7 +351,7 @@
             <div class="form-group">
                 <label for="book_date">Appointment Date (Monday - Saturday) *</label>
                 <input type="date" id="book_date" name="appointment_date" class="form-control" required onchange="checkSelectedDate(this)">
-                <small id="sundayAlert" style="color: #e11d48; font-size: 12px; display: none; font-weight: 700; margin-top: 4px;">
+                <small id="sundayAlert" style="color: #fda4af; font-size: 12px; display: none; font-weight: 700; margin-top: 4px;">
                     ⚠️ Sundays are closed. Please select a weekday (Monday to Saturday).
                 </small>
             </div>
@@ -369,7 +369,7 @@
                 <textarea id="book_notes" name="patient_notes" class="form-control" rows="2" placeholder="Briefly describe your skin symptoms or scan result"></textarea>
             </div>
 
-            <div style="background: rgba(248, 250, 252, 0.88); border: 1px solid rgba(226, 232, 240, 0.9); border-radius: 14px; padding: 14px 16px; margin-bottom: 22px; font-size: 13px; color: var(--text-muted);">
+            <div style="background: rgba(10, 10, 14, 0.88); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px; padding: 14px 16px; margin-bottom: 22px; font-size: 13px; color: var(--text-muted);">
                 📍 <strong style="color: var(--text-heading);">Venue:</strong> <span id="modalVenue" style="color: var(--text-main);"></span><br>
                 📞 <strong style="color: var(--text-heading);">Whom to call:</strong> <span id="modalContact" style="color: var(--text-main);"></span>
             </div>
@@ -429,7 +429,7 @@
             <div class="upi-call-box">
                 <div class="title">📞 Whom to call after you reach the venue:</div>
                 <div class="contact" id="upiContactPerson">-</div>
-                <div style="font-size: 13px; color: #065f46; margin-top: 2px;">
+                <div style="font-size: 13px; color: #a7f3d0; margin-top: 2px;">
                     Phone: <strong id="upiContactPhone" style="color: var(--text-heading);">-</strong>
                 </div>
             </div>
@@ -522,6 +522,7 @@ document.getElementById('diagnoseForm').addEventListener('submit', function(e) {
 
 function executeDiagnosis(payload, isFormData = false) {
     const laser = document.getElementById('laserLine');
+    const startedAt = performance.now();
     laser.style.display = 'block';
     document.getElementById('scanBtn').disabled = true;
     document.getElementById('scanBtn').innerText = "🔬 CNN Analyzing Deep Features...";
@@ -538,6 +539,7 @@ function executeDiagnosis(payload, isFormData = false) {
     fetch("{{ url_for('patient_diagnose') }}", options)
     .then(res => res.json())
     .then(data => {
+        const remaining = Math.max(0, 280 - (performance.now() - startedAt));
         setTimeout(() => {
             laser.style.display = 'none';
             document.getElementById('scanBtn').innerText = "🔍 Scan & Diagnose with CNN";
@@ -548,7 +550,7 @@ function executeDiagnosis(payload, isFormData = false) {
             } else {
                 alert("Error during diagnosis: " + (data.error || "Unknown error"));
             }
-        }, 1100);
+        }, remaining);
     })
     .catch(err => {
         laser.style.display = 'none';
@@ -615,8 +617,8 @@ function displayDiagnosisResults(data) {
             eczema: 'Eczema',  psoriasis: 'Psoriasis', skin_cancer: 'Skin Cancer',
         };
         const colors = {
-            normal: '#059669', vitiligo: '#0284c7', acne: '#e11d48',
-            eczema: '#d97706', psoriasis: '#7c3aed', skin_cancer: '#be123c',
+            normal: '#34d399', vitiligo: '#38bdf8', acne: '#fb7185',
+            eczema: '#fbbf24', psoriasis: '#a78bfa', skin_cancer: '#f43f5e',
         };
         const sorted = Object.entries(data.probabilities).sort((a, b) => b[1] - a[1]);
         const barsHtml = sorted.map(([code, pct]) => `
@@ -625,11 +627,17 @@ function displayDiagnosisResults(data) {
                     <span style="font-weight:${code === data.disease_code ? 700 : 500}; color:${code === data.disease_code ? 'var(--text-heading)' : 'var(--text-muted)'};">${labels[code]}</span>
                     <span style="font-weight:700;color:${colors[code]}">${pct.toFixed(1)}%</span>
                 </div>
-                <div style="background:rgba(226,232,240,0.8);border-radius:9999px;height:8px;overflow:hidden;position:relative;">
-                    <div style="background:linear-gradient(90deg, ${colors[code]}, #38bdf8);width:${Math.min(pct,100)}%;height:100%;border-radius:9999px;box-shadow:0 0 10px ${colors[code]}40;transition:width 0.7s cubic-bezier(0.16,1,0.3,1);"></div>
+                <div style="background:rgba(255,255,255,0.1);border-radius:9999px;height:8px;overflow:hidden;position:relative;contain:layout paint;">
+                    <div class="prob-bar-fill" data-target="${(Math.min(pct,100) / 100).toFixed(4)}" style="background:linear-gradient(90deg, ${colors[code]}, #38bdf8);width:100%;height:100%;border-radius:9999px;transform-origin:left center;transform:scaleX(0);transition:transform 0.45s cubic-bezier(0.22,1,0.36,1);"></div>
                 </div>
             </div>`).join('');
-        document.getElementById('probBars').innerHTML = barsHtml;
+        const probBars = document.getElementById('probBars');
+        probBars.innerHTML = barsHtml;
+        requestAnimationFrame(() => {
+            probBars.querySelectorAll('.prob-bar-fill').forEach(el => {
+                el.style.transform = 'scaleX(' + el.dataset.target + ')';
+            });
+        });
     }
 
     // --- Heatmap ---

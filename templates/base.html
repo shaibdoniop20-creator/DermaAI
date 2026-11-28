@@ -3,18 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light">
+    <meta name="color-scheme" content="dark">
     <title>{% block title %}Derma AI - Early Dermatological Diagnosis Using CNN{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- font-display=optional: render immediately with system font; swap in web font when cached -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" rel="stylesheet">
+    <!-- font-display=optional: non-blocking load so first paint is instant -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=optional" rel="stylesheet"></noscript>
     <style>
         /* Critical inline — avoids FOUC before stylesheet loads */
         body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", system-ui, sans-serif; }
-        /* Liquid Glass engine loads after first paint — prevent flash */
-        [data-liquid-glass] { will-change: backdrop-filter; }
     </style>
 </head>
 <body>
@@ -44,7 +43,7 @@
                     <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-outline btn-sm">Doctor Console</a>
                 {% endif %}
                 
-                <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm" style="color: #be123c; border-color: rgba(244, 63, 94, 0.45); background: rgba(255, 241, 242, 0.85); box-shadow: 0 1px 3px rgba(225, 29, 72, 0.08);">Logout</a>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm" style="color: #fda4af; border-color: rgba(244, 63, 94, 0.45); background: rgba(244, 63, 94, 0.14); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);">Logout</a>
             {% else %}
                 <a href="{{ url_for('home') }}" class="btn btn-primary btn-sm">Home & Login</a>
             {% endif %}
